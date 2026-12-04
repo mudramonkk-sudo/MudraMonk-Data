@@ -1,4 +1,4 @@
-# One-off helper: phone screenshots of the live Wealth Checkup page.
+# One-off helper: phone screenshots of the live Wealth Checkup page. (run 2)
 name: pagecheck
 on:
   push:
@@ -22,7 +22,7 @@ jobs:
               pg.on('pageerror',lambda e: log.append('PAGEERROR '+str(e)[:150]))
               pg.goto('https://mudramonk.com/wealth-checkup/?t=11'); pg.wait_for_timeout(5000)
               log.append('step1 height %s docw %s'%(pg.evaluate("document.querySelector('.step.on').getBoundingClientRect().height"),pg.evaluate('document.documentElement.scrollWidth')))
-              pg.screenshot(path='w1.png')
+              log.append('mmhh '+pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--mmhh')")); pg.screenshot(path='w1.png')
               pg.click('#wc-sample'); pg.wait_for_timeout(500); pg.evaluate('window.scrollBy(0,350)'); pg.wait_for_timeout(400); pg.screenshot(path='w2.png')
               pg.click('#wc-next'); pg.wait_for_timeout(900); pg.screenshot(path='w3.png')
               pg.click('#wc-next'); pg.wait_for_timeout(900); pg.screenshot(path='w4.png')
