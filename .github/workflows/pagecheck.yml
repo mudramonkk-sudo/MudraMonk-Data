@@ -1,4 +1,4 @@
-# One-off helper: screenshots the live homepage hero (phone and desktop) to the "pagecheck" branch. (run 2)
+# One-off helper: screenshots the live homepage hero (phone and desktop) to the "pagecheck" branch. (run 3)
 name: pagecheck
 on:
   push:
