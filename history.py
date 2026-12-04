@@ -2,7 +2,7 @@
 
 Separate from fetch.py so the website's prices.json / stocks.json are never touched.
 1D  = today's 5-minute closes (Upstox intraday candles)
-1W / 1M / 1Y = daily closes (Upstox historical candles, last ~400 days)
+1W / 1M / 1Y / 5Y = daily closes (Upstox historical candles, last ~5 years)
 """
 import datetime
 import json
@@ -46,11 +46,12 @@ def minutes_on(key, day):
 def daily(key):
     k = urllib.parse.quote(key, safe="")
     to = now.date().isoformat()
-    frm = (now.date() - datetime.timedelta(days=400)).isoformat()
+    frm = (now.date() - datetime.timedelta(days=1830)).isoformat()  # ~5 years for the website chart
     try:
         return get(f"https://api.upstox.com/v3/historical-candle/{k}/days/1/{to}/{frm}")
     except Exception as e:
         print("v3 daily failed", key, repr(e)[:120])
+        frm = (now.date() - datetime.timedelta(days=365)).isoformat()
         return get(f"https://api.upstox.com/v2/historical-candle/{k}/day/{to}/{frm}")
 
 

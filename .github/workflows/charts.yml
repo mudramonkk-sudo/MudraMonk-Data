@@ -1,0 +1,41 @@
+# Daily price history for every NSE stock (for the stock chart on mudramonk.com).
+# Output lives on the "charts" branch, which keeps a single commit so the repo does not grow.
+name: charts
+on:
+  schedule:
+    - cron: "15 11 * * 1-5"   # 16:45 IST, after the last prices update
+    - cron: "30 1 * * 0"      # Sunday 07:00 IST: full 5-year refresh (fixes splits and bonuses)
+  push:
+    branches: [main]
+    paths: [charts.py, .github/workflows/charts.yml]
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Download the full 5-year history again (1 = yes)"
+        default: "0"
+permissions:
+  contents: write
+concurrency: charts
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get current charts
+        run: |
+          mkdir -p out
+          if git fetch --depth 1 origin charts; then git archive FETCH_HEAD | tar -x -C out; fi
+      - run: python charts.py
+        env:
+          UPSTOX_TOKEN: ${{ secrets.UPSTOX_TOKEN }}
+          FULL: ${{ github.event.inputs.full }}
+      - name: Publish to charts branch
+        run: |
+          cd out
+          git init -q -b charts
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add -A
+          git commit -qm "charts $(date -u +%F)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" charts
