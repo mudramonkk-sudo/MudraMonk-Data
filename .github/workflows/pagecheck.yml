@@ -1,0 +1,32 @@
+# One-off helper: phone screenshot of the live Wealth Checkup page.
+name: pagecheck
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/pagecheck.yml]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir out && cd out
+          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
+          cat > t.py <<'PY'
+          from playwright.sync_api import sync_playwright
+          log=[]
+          with sync_playwright() as p:
+              b=p.chromium.launch()
+              pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True)
+              pg.on('pageerror',lambda e: log.append('PAGEERROR '+str(e)[:150]))
+              pg.goto('https://mudramonk.com/wealth-checkup/?t=13'); pg.wait_for_timeout(5000)
+              log.append('first input top %s'%pg.evaluate("document.getElementById('wc-age').getBoundingClientRect().top"))
+              pg.screenshot(path='w1.png')
+              b.close()
+          open('log.txt','w').write('\n'.join(log))
+          PY
+          python t.py || true
+          git init -q -b pagecheck && git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add -A && git commit -qm check
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" pagecheck
