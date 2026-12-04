@@ -1,4 +1,4 @@
-Nifty 50 1D pts 72 daily pts 1244
-Sensex 1D pts 72 daily pts 1244
-Bank Nifty 1D pts 72 daily pts 1244
+Nifty 50 1D pts 75 daily pts 1244
+Sensex 1D pts 75 daily pts 1244
+Bank Nifty 1D pts 75 daily pts 1244
 history.json written
