@@ -1,4 +1,4 @@
-# One-off helper: screenshots of a live post to the "pagecheck" branch.
+# One-off helper: screenshots of a live post to the "pagecheck" branch. (run 2)
 name: pagecheck
 on:
   push:
