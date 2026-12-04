@@ -1,0 +1,35 @@
+# One-off helper: phone screenshots of the live Wealth Checkup page.
+name: pagecheck
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/pagecheck.yml]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir out && cd out
+          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
+          cat > t.py <<'PY'
+          from playwright.sync_api import sync_playwright
+          log=[]
+          with sync_playwright() as p:
+              b=p.chromium.launch()
+              pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True)
+              pg.on('pageerror',lambda e: log.append('PAGEERROR '+str(e)[:150]))
+              pg.goto('https://mudramonk.com/wealth-checkup/?t=11'); pg.wait_for_timeout(5000)
+              log.append('step1 height %s docw %s'%(pg.evaluate("document.querySelector('.step.on').getBoundingClientRect().height"),pg.evaluate('document.documentElement.scrollWidth')))
+              pg.screenshot(path='w1.png')
+              pg.click('#wc-sample'); pg.wait_for_timeout(500); pg.evaluate('window.scrollBy(0,350)'); pg.wait_for_timeout(400); pg.screenshot(path='w2.png')
+              pg.click('#wc-next'); pg.wait_for_timeout(900); pg.screenshot(path='w3.png')
+              pg.click('#wc-next'); pg.wait_for_timeout(900); pg.screenshot(path='w4.png')
+              b.close()
+          open('log.txt','w').write('\n'.join(log))
+          PY
+          python t.py || true
+          git init -q -b pagecheck && git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add -A && git commit -qm check
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" pagecheck
