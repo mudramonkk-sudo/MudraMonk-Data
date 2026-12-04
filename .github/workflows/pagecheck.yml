@@ -1,4 +1,4 @@
-# One-off helper: opens live pages in a real browser and saves results to the "pagecheck" branch.
+# One-off helper: opens live pages in a real browser and saves results to the "pagecheck" branch. (run 2)
 name: pagecheck
 on:
   push:
