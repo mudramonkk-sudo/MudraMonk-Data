@@ -1,0 +1,56 @@
+# One-off helper: full site audit (status, script errors, mobile overflow, broken internal links).
+name: pagecheck
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/pagecheck.yml]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - run: |
+          mkdir out && cd out
+          pip install -q playwright requests && python -m playwright install --with-deps chromium >/dev/null
+          cat > t.py <<'PY'
+          import re, requests, json
+          from playwright.sync_api import sync_playwright
+          S='https://mudramonk.com'
+          UA={'User-Agent':'Mozilla/5.0 (Linux; Android 14) Chrome/124 Mobile Safari/537.36'}
+          urls=[]
+          for sm in ['wp-sitemap-posts-page-1.xml','wp-sitemap-posts-post-1.xml','wp-sitemap-taxonomies-category-1.xml']:
+              try: urls+=re.findall(r'<loc>([^<]+)</loc>',requests.get(S+'/'+sm,headers=UA,timeout=30).text)
+              except Exception as e: print('sitemap fail',sm,e)
+          res={'pages':[], 'broken':[], 'slow':[]}
+          links=set()
+          with sync_playwright() as p:
+              b=p.chromium.launch()
+              for u in urls:
+                  pg=b.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+                  errs=[]; bad=[]
+                  pg.on('pageerror',lambda e,errs=errs: errs.append(str(e)[:120]))
+                  pg.on('response',lambda r,bad=bad: bad.append('%s %s'%(r.status,r.url[:100])) if r.status>=400 and 'mudramonk.com' in r.url else None)
+                  try:
+                      r=pg.goto(u,timeout=60000,wait_until='domcontentloaded'); pg.wait_for_timeout(3500)
+                      w=pg.evaluate('document.documentElement.scrollWidth')
+                      t=pg.title()
+                      for h in pg.eval_on_selector_all('a[href]','els=>els.map(e=>e.href)'):
+                          if h.startswith(S) and '#' not in h and '/wp-admin' not in h and 'wp-login' not in h: links.add(h.split('?')[0])
+                      res['pages'].append({'u':u,'status':r.status if r else 0,'w':w,'errs':errs,'bad':bad[:5],'title':t})
+                  except Exception as e: res['pages'].append({'u':u,'fail':str(e)[:150]})
+                  pg.close()
+              b.close()
+          for l in sorted(links):
+              try:
+                  rr=requests.get(l,headers=UA,timeout=30,allow_redirects=True)
+                  if rr.status_code>=400: res['broken'].append('%s %s'%(rr.status_code,l))
+              except Exception as e: res['broken'].append('ERR %s'%l)
+          res['linkcount']=len(links)
+          json.dump(res,open('audit.json','w'),indent=1)
+          PY
+          python t.py || true
+          git init -q -b pagecheck && git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add -A && git commit -qm check
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" pagecheck
