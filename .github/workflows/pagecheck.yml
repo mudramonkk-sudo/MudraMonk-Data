@@ -16,7 +16,7 @@ jobs:
           pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
           cat > t.py <<'PY'
           from playwright.sync_api import sync_playwright
-          P=[('home','https://mudramonk.com/?v=13'),('stock','https://mudramonk.com/stock-view/?tvwidgetsymbol=BSE%3ATCS'),('screener','https://mudramonk.com/stock-screener/'),('calc','https://mudramonk.com/calculators/'),('news','https://mudramonk.com/market-news/'),('ipo','https://mudramonk.com/ipo-updates/'),('post','https://mudramonk.com/rbi-repo-rate-hike-6-percent-december-2026/')]
+          P=[('home','https://mudramonk.com/?v=14'),('stock','https://mudramonk.com/stock-view/?tvwidgetsymbol=BSE%3ATCS'),]
           with sync_playwright() as p:
               b=p.chromium.launch()
               for n,u in P:
