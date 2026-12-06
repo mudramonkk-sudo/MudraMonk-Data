@@ -21,11 +21,10 @@ jobs:
               b=p.chromium.launch()
               for n,u in P:
                   pg=b.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=1)
-                  pg.goto(u,timeout=60000,wait_until='load')
+                  pg.goto(u,timeout=60000,wait_until='load'); pg.wait_for_timeout(3000)
                   h=pg.evaluate('document.documentElement.scrollHeight')
-                  for y in range(0,h,700): pg.mouse.wheel(0,700); pg.wait_for_timeout(500)
-                  pg.wait_for_timeout(9000)
-                  pg.screenshot(path=n+'.png',full_page=True); pg.close()
+                  pg.set_viewport_size({'width':390,'height':min(h,8000)}); pg.wait_for_timeout(22000)
+                  pg.screenshot(path=n+'.png'); pg.close()
               b.close()
           PY
           python t.py || true
