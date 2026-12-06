@@ -21,7 +21,9 @@ jobs:
               b=p.chromium.launch()
               for name,vp,mob in [('mobile',{'width':390,'height':844},True),('desktop',{'width':1280,'height':900},False)]:
                   pg=b.new_page(viewport=vp,is_mobile=mob,has_touch=mob,device_scale_factor=2 if mob else 1)
-                  pg.goto(U,timeout=60000,wait_until='domcontentloaded'); pg.wait_for_timeout(14000)
+                  pg.goto(U,timeout=60000,wait_until='domcontentloaded'); pg.wait_for_timeout(6000)
+                  for y in range(0,9000,600): pg.mouse.wheel(0,600); pg.wait_for_timeout(700)
+                  pg.wait_for_timeout(12000)
                   pg.screenshot(path=name+'.png',full_page=True); pg.close()
               b.close()
           PY
