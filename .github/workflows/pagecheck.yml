@@ -17,7 +17,7 @@ jobs:
           cat > t.py <<'PY'
           import json
           from playwright.sync_api import sync_playwright
-          U='https://mudramonk.com/?v=4'
+          U='https://mudramonk.com/?v=5'
           res={'errs':[]}
           with sync_playwright() as p:
               b=p.chromium.launch()
@@ -29,7 +29,7 @@ jobs:
                   if name=='desktop':
                       res['mmdr']=pg.evaluate("(()=>{var r=document.querySelector('.mmd-r');return r?r.getAttribute('data-tv'):'none'})()")
                       res['popular']=pg.evaluate("Array.from(document.querySelectorAll('.mmd-pop a')).map(a=>a.href)")
-                      pg.fill('#mmh-q','TCS'); pg.wait_for_timeout(1500); pg.keyboard.press('Escape')
+                      pg.click('#mmh-q'); pg.keyboard.type('tata consul',delay=80); pg.wait_for_timeout(3000); res['dd']=pg.evaluate("Array.from(document.querySelectorAll('#mmh-dd a')).slice(0,3).map(a=>a.textContent)")
                       pg.evaluate("document.getElementById('mmh-form').requestSubmit()")
                       pg.wait_for_timeout(5000); res['after_search']=pg.url
                   pg.close()
