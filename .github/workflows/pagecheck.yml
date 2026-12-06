@@ -1,4 +1,4 @@
-# One-off helper: test TradingView symbols and widgets.
+# One-off helper: test more index symbols.
 name: pagecheck
 on:
   push:
@@ -23,14 +23,14 @@ jobs:
           with sync_playwright() as p:
               b=p.chromium.launch()
               ctx=b.new_context(viewport={'width':800,'height':700})
-              for s in ['BSE:SENSEX','BSE:BANKEX','NSE:NIFTY','NSE:BANKNIFTY','NSE:CNXIT','TVC:NIFTY','NSEIX:NIFTY1!','BSE:SNXT50','BSE:BSEIT','BSE:BSE500','BSE:MIDCAP','BSE:SMLCAP']:
-                  pg=ctx.new_page(); pg.set_content(page('advanced-chart',{'width':700,'height':500,'symbol':s,'interval':'D','locale':'in','style':'3','range':'12M','hide_top_toolbar':True}),wait_until='load'); pg.wait_for_timeout(9000)
+              for s in ['BSE:BANK','BSE:BSE100','BSE:BSE200','BSE:BSEMIDCAP','BSE:MID150','BSE:SML250','BSE:IT','BSE:BSESMLCAP','BSE:SENSEX50','BSE:BSEFMC','BSE:AUTO','BSE:FINSER','BSE:ALLCAP','BSE:LRGCAP','BSE:MIDSEL','BSE:SMLSEL','BSE:TECK','BSE:METAL','BSE:OILGAS','BSE:HC','BSE:REALTY','BSE:POWER']:
+                  pg=ctx.new_page(); pg.set_content(page('advanced-chart',{'width':700,'height':500,'symbol':s,'interval':'D','locale':'in','style':'3','range':'12M','hide_top_toolbar':True}),wait_until='load'); pg.wait_for_timeout(7000)
                   t=''
                   for f in pg.frames[1:]:
                       try: t+=f.inner_text('body')[:300]
                       except Exception as e: pass
-                  res[s]=t.replace('\n',' | ')[:250]; pg.screenshot(path=s.replace(':','_').replace('!','')+'.png'); pg.close()
-              for name,file,cfg in [('hot_bse','hotlists',{'exchange':'BSE','showChart':False,'locale':'in','width':400,'height':500,'colorTheme':'light'}),('hot_nse','hotlists',{'exchange':'NSE','showChart':False,'locale':'in','width':400,'height':500}),('scr_gain','screener',{'market':'india','defaultScreen':'top_gainers','defaultColumn':'performance','showToolbar':False,'width':700,'height':500,'locale':'in'})]:
+                  res[s]=t.replace('\n',' | ')[:250]; pg.close()
+              for name,file,cfg in [][:0]+[('hot_bse','hotlists',{'exchange':'BSE','showChart':False,'locale':'in','width':400,'height':500,'colorTheme':'light'}),('hot_nse','hotlists',{'exchange':'NSE','showChart':False,'locale':'in','width':400,'height':500}),('scr_gain','screener',{'market':'india','defaultScreen':'top_gainers','defaultColumn':'performance','showToolbar':False,'width':700,'height':500,'locale':'in'})]:
                   pg=ctx.new_page(); pg.set_content(page(file,cfg),wait_until='load'); pg.wait_for_timeout(10000)
                   t=''
                   for f in pg.frames[1:]:
