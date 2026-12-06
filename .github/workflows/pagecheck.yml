@@ -1,0 +1,55 @@
+# One-off helper: mobile click test.
+name: pagecheck
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/pagecheck.yml]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - run: |
+          mkdir out && cd out
+          pip install -q playwright requests && python -m playwright install --with-deps chromium >/dev/null
+          cat > t.py <<'PY'
+          import json, requests
+          from playwright.sync_api import sync_playwright
+          res={'errs':[],'status':{}}
+          UA={'User-Agent':'Mozilla/5.0 (Linux; Android 14) Chrome/124 Mobile Safari/537.36'}
+          for u in ['https://mudramonk.com/stock-view/?tvwidgetsymbol=BSE%3ASENSEX','https://mudramonk.com/stock-view/?tvwidgetsymbol=BSE:SENSEX','https://mudramonk.com/stock-view/?tvwidgetsymbol=FX_IDC%3AUSDINR','https://mudramonk.com/demo-home/','https://mudramonk.com/market-demo-tv/']:
+              try: res['status'][u]=requests.get(u,headers=UA,timeout=30).status_code
+              except Exception as e: res['status'][u]=str(e)[:80]
+          with sync_playwright() as p:
+              b=p.chromium.launch()
+              ctx=b.new_context(viewport={'width':390,'height':4200},is_mobile=True,has_touch=True,user_agent=UA['User-Agent'])
+              pg=ctx.new_page()
+              pg.on('pageerror',lambda e: res['errs'].append(str(e)[:150]))
+              pg.goto('https://mudramonk.com/?v=6',timeout=60000,wait_until='load'); pg.wait_for_timeout(25000)
+              pg.screenshot(path='home.png')
+              fr=pg.locator('iframe')
+              boxes=[fr.nth(i).bounding_box() for i in range(fr.count())]
+              res['boxes']=boxes
+              for i,bb in enumerate(boxes):
+                  if not bb or bb['height']<40: continue
+                  try:
+                      n0=len(ctx.pages)
+                      pg.mouse.click(bb['x']+bb['width']*0.3,bb['y']+min(bb['height']*0.4,120))
+                      pg.wait_for_timeout(5000)
+                      new=[x for x in ctx.pages[n0:]]
+                      res['click%d'%i]={'main':pg.url,'new':[x.url for x in new]}
+                      for x in new: x.close()
+                      if 'mudramonk.com/?v=6' not in pg.url:
+                          pg.goto('https://mudramonk.com/?v=6',timeout=60000,wait_until='load'); pg.wait_for_timeout(20000); fr=pg.locator('iframe')
+                  except Exception as ex: res['click%d'%i]=str(ex)[:150]
+              for nm,u in [('tcs','https://mudramonk.com/stock-view/?tvwidgetsymbol=BSE%3ATCS'),('sensex','https://mudramonk.com/stock-view/?tvwidgetsymbol=BSE%3ASENSEX')]:
+                  q=ctx.new_page(); q.goto(u,timeout=60000,wait_until='load'); q.wait_for_timeout(22000); q.screenshot(path=nm+'.png'); q.close()
+              b.close()
+          json.dump(res,open('audit.json','w'),indent=1)
+          PY
+          python t.py || true
+          git init -q -b pagecheck && git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add -A && git commit -qm check
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" pagecheck
