@@ -17,7 +17,7 @@ jobs:
           cat > t.py <<'PY'
           import json
           from playwright.sync_api import sync_playwright
-          U='https://mudramonk.com/?v=3'
+          U='https://mudramonk.com/?v=4'
           res={'errs':[]}
           with sync_playwright() as p:
               b=p.chromium.launch()
