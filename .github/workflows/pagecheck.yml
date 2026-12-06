@@ -1,0 +1,15 @@
+# One-off helper: run WP-Cron so the featured image job finishes.
+name: pagecheck
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/pagecheck.yml]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - run: |
+          for i in $(seq 1 30); do curl -s -o /dev/null -w "%{http_code} " "https://mudramonk.com/wp-cron.php?doing_wp_cron=$(date +%s)"; curl -s -o /dev/null "https://mudramonk.com/?c=$i"; sleep 25; done; echo
