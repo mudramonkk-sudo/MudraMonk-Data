@@ -1,4 +1,4 @@
-# One-off helper: screenshot demo page.
+# One-off helper: screenshot demo page v4.
 name: pagecheck
 on:
   push:
