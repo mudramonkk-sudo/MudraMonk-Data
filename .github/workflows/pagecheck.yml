@@ -1,0 +1,49 @@
+# One-off helper: home section + stock search.
+name: pagecheck
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/pagecheck.yml]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - run: |
+          mkdir out && cd out
+          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
+          cat > t.py <<'PY'
+          import json
+          from playwright.sync_api import sync_playwright
+          res={'errs':[]}
+          with sync_playwright() as p:
+              b=p.chromium.launch()
+              for name,vp,mob in [('home_m',{'width':390,'height':3000},True),('home_d',{'width':1280,'height':2200},False)]:
+                  ctx=b.new_context(viewport=vp,is_mobile=mob,has_touch=mob); pg=ctx.new_page()
+                  pg.on('pageerror',lambda e: res['errs'].append(str(e)[:150]))
+                  pg.goto('https://mudramonk.com/?v=9',timeout=60000,wait_until='load'); pg.wait_for_timeout(22000)
+                  el=pg.locator('.tvm'); el.scroll_into_view_if_needed(); pg.wait_for_timeout(3000)
+                  el.screenshot(path=name+'.png')
+                  pg.click('.tvm-tabs button[data-p=bs]'); pg.wait_for_timeout(9000)
+                  pg.locator('.tvm-x').screenshot(path=name+'_bs.png')
+                  res[name+'_guards']=pg.locator('.tradingview-widget-container > span[aria-hidden]').count()
+                  ctx.close()
+              ctx=b.new_context(viewport={'width':390,'height':1400},is_mobile=True,has_touch=True); pg=ctx.new_page()
+              pg.on('pageerror',lambda e: res['errs'].append(str(e)[:150]))
+              pg.goto('https://mudramonk.com/stock-view/?tvwidgetsymbol=BSE%3ATCS',timeout=60000,wait_until='load'); pg.wait_for_timeout(6000)
+              res['box_after_load']=pg.input_value('#svq')
+              pg.fill('#svq',''); pg.click('#svq'); pg.keyboard.type('vodafone',delay=80); pg.wait_for_timeout(2500)
+              pg.screenshot(path='sv_dd.png')
+              res['dd']=pg.evaluate("Array.from(document.querySelectorAll('#sv-dd a')).map(a=>a.textContent)")
+              pg.keyboard.press('Enter'); pg.wait_for_timeout(15000)
+              res['after']=pg.url
+              pg.screenshot(path='sv_idea.png')
+              b.close()
+          json.dump(res,open('audit.json','w'),indent=1)
+          PY
+          python t.py || true
+          git init -q -b pagecheck && git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add -A && git commit -qm check
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" pagecheck
