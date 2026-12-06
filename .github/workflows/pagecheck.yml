@@ -1,4 +1,4 @@
-# One-off helper: checks after 1.7.2.
+# One-off helper: checks after 1.7.2 (b).
 name: pagecheck
 on:
   push:
@@ -24,7 +24,7 @@ jobs:
               m=b.new_context(viewport={'width':390,'height':1400},is_mobile=True,has_touch=True)
               pg=m.new_page(); pg.on('pageerror',lambda e: res['errs'].append(str(e)[:150]))
               pg.goto('https://mudramonk.com/sip-calculator/',wait_until='load'); pg.wait_for_timeout(4000); res['sip']=pg.evaluate(JS)
-                                          pg.set_viewport_size({'width':390,'height':1400})
+              pg.set_viewport_size({'width':390,'height':1400})
               pg.goto('https://mudramonk.com/stock-screener/',wait_until='load'); pg.wait_for_timeout(12000); pg.screenshot(path='scr_m.png')
               d=b.new_page(viewport={'width':1280,'height':1100})
               d.goto('https://mudramonk.com/stock-screener/',wait_until='load'); d.wait_for_timeout(12000); d.screenshot(path='scr_d.png')
