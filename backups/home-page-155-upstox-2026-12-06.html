@@ -1,0 +1,851 @@
+<!-- wp:html -->
+<style id="mmx-motion">
+@keyframes mmxGrid{from{background-position:0 0,0 0}to{background-position:44px 44px,44px 44px}}
+@keyframes mmxUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes mmxCard{from{opacity:0;transform:translateY(56px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes mmxSheen{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@keyframes mmxPulse{0%{box-shadow:0 0 0 0 rgba(224,161,0,.6)}100%{box-shadow:0 0 0 8px rgba(224,161,0,0)}}
+@keyframes mmxFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes mmxRing{0%{box-shadow:0 0 0 0 rgba(125,211,252,.6)}100%{box-shadow:0 0 0 14px rgba(125,211,252,0)}}
+.mmx .mmh-hero:before{animation:mmxGrid 7s linear infinite}
+.mmx .mmh-hero h1 span{background-image:linear-gradient(100deg,#7DD3FC 0%,#60a5fa 35%,#ffffff 50%,#60a5fa 65%,#7DD3FC 100%);background-size:200% 100%;animation:mmxSheen 3s 1.1s ease-in-out 2 both}
+.mmx .mmd-l>*{animation:mmxUp .8s cubic-bezier(.2,.8,.2,1) both}
+.mmx .mmd-l>*:nth-child(2){animation-delay:.12s}
+.mmx .mmd-l>*:nth-child(3){animation-delay:.24s}
+.mmx .mmd-l>*:nth-child(4){animation-delay:.36s}
+.mmx .mmd-l>*:nth-child(5){animation-delay:.48s}
+.mmx .mmd-l>*:nth-child(n+6){animation-delay:.6s}
+.mmx .mmd-r{animation:mmxCard 1s .3s cubic-bezier(.2,.8,.2,1) both}
+.mmx .mmd-ix>div{animation:mmxUp .7s cubic-bezier(.2,.8,.2,1) both}
+.mmx .mmd-ix>div:nth-child(1){animation-delay:.55s}
+.mmx .mmd-ix>div:nth-child(2){animation-delay:.65s}
+.mmx .mmd-ix>div:nth-child(3){animation-delay:.75s}
+.mmx .mmd-ls a{animation:mmxUp .6s cubic-bezier(.2,.8,.2,1) both}
+.mmx .mmd-ls a:nth-of-type(2){animation-delay:.1s}.mmx .mmd-ls a:nth-of-type(3){animation-delay:.2s}.mmx .mmd-ls a:nth-of-type(4){animation-delay:.3s}.mmx .mmd-ls a:nth-of-type(5){animation-delay:.4s}.mmx .mmd-ls a:nth-of-type(n+6){animation-delay:.5s}
+.mmx .mmd-rh span:before{animation:mmxPulse 1.6s ease-out infinite}
+.mmx .mmd-bar .u{transform-origin:left;animation:mmxFill 1.3s .2s cubic-bezier(.3,.7,.2,1) both}
+.mmx .mmd-bar .d,.mmx .mmd-bar .f{transform-origin:right;animation:mmxFill 1.3s .2s cubic-bezier(.3,.7,.2,1) both}
+.mmx .mmx-ring{animation:mmxRing 2.2s ease-out 3}
+.mmx .mmx-rv{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
+.mmx .mmx-rv.mmx-in{opacity:1;transform:none}
+.mmh-tool,.mmd-st,.mmh-tag,.wp-block-post-template>li{transition:transform .25s ease,box-shadow .25s ease}
+.mmh-tool:hover,.mmd-st:hover{transform:translateY(-3px);box-shadow:0 14px 30px -14px rgba(11,27,77,.35)}
+@media (prefers-reduced-motion:reduce){.mmx *,.mmx *:before{animation:none!important;transition:none!important}.mmx .mmx-rv{opacity:1;transform:none}}
+</style>
+<script>(function(){try{if(!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)){document.documentElement.classList.add("mmx");}}catch(e){}})();</script>
+<!-- /wp:html --><!-- wp:html -->
+<style>
+body{background:#f4f7fb}
+.wp-block-post-content>*{margin-block-start:0!important}
+.mmh,.mmh *{box-sizing:border-box}
+.mmh-wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.mmh-hero{background:radial-gradient(1200px 400px at 70% -10%,#1e3a8a 0%,transparent 60%),#0B1B4D;color:#fff;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;position:relative;z-index:30}
+.mmh-hero .mmh-wrap{padding-top:44px;padding-bottom:40px}
+.mmh-eye{margin:0 0 12px;font-size:12px;font-weight:600;letter-spacing:.14em;color:#93b4f5}
+.mmh-hero h1{margin:0 0 12px;font-size:clamp(32px,6vw,52px);line-height:1.08;font-weight:800;letter-spacing:-.02em;color:#fff}
+.mmh-sub{margin:0;max-width:620px;color:#cbd5e1;font-size:16px;line-height:1.6}
+.mmh-search{display:flex;gap:8px;margin-top:22px;max-width:560px;position:relative}
+.mmh-search input{flex:1;min-width:0;height:48px;border-radius:10px;border:0;padding:0 14px;font-size:16px;font-family:inherit;color:#0f1b2d;background:#fff}
+.mmh-search input:focus{outline:2px solid #93b4f5;outline-offset:2px}
+.mmh-search button{height:48px;padding:0 18px;border:0;border-radius:10px;background:#1d4ed8;color:#fff;font-weight:600;font-size:15px;font-family:inherit;cursor:pointer}
+.mmh-search button:hover{background:#1e40af}
+.mmh-dd{position:absolute;left:0;right:0;top:54px;z-index:40;background:#fff;border:1px solid #DCE6F7;border-radius:12px;box-shadow:0 14px 34px rgba(11,27,77,.28);overflow:hidden;list-style:none;margin:0;padding:0}
+.mmh-dd li{margin:0;padding:0}
+.mmh-dd a{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;padding:10px 14px;color:#0B1B4D;font-size:15px;text-decoration:none;border-bottom:1px solid #EEF3FB;font-family:inherit}
+.mmh-dd a:hover,.mmh-dd a:focus{background:#EAF0FD;outline:0}
+.mmh-dd a span{color:#5B6B8C;font-size:12px;white-space:nowrap}
+.mmh-dd .mmh-em{padding:12px 14px;color:#5B6B8C;font-size:14px}
+.mmh-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mmh-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.mmh-quick a{height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid #2e4a8a;color:#dbe5f5;font-size:13.5px;font-weight:600;background:rgba(255,255,255,.04);text-decoration:none}
+.mmh-quick a:hover{background:rgba(255,255,255,.1);color:#fff}
+.mmh-sec{background:#f4f7fb;color:#0f1b2d;padding:32px 0 8px;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.mmh-sh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.mmh-sh small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.16em;color:#1d4ed8;margin-bottom:4px}
+.mmh-sh h2{margin:0;font-size:22px;font-weight:800;color:#0f1b2d}
+.mmh-sh a{font-size:14px;font-weight:600;white-space:nowrap;color:#1d4ed8;text-decoration:none}
+.mmh-sh a:hover{text-decoration:underline}
+.mmh-q .wp-block-post-template{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;list-style:none;margin:0!important;padding:0!important}
+.mmh-q .wp-block-post{background:#fff;border:1px solid #dde4ee;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;margin:0!important;transition:border-color .2s,box-shadow .2s}
+.mmh-q .wp-block-post:hover{border-color:#93b4f5;box-shadow:0 8px 24px rgba(15,27,45,.08)}
+.mmh-q .wp-block-post>*{margin:0!important}
+.mmh-q .mmh-tag{align-self:flex-start;font-size:12px;font-weight:600;color:#1d4ed8;background:#eaf0fd;padding:4px 10px;border-radius:999px}
+.mmh-q .wp-block-post-title{font-size:18px!important;line-height:1.3;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mmh-q .wp-block-post-title a{color:#0f1b2d;text-decoration:none}
+.mmh-q .wp-block-post-title a:hover{color:#1d4ed8}
+.mmh-q .wp-block-post-excerpt__excerpt{margin:0;font-size:14px;line-height:1.55;color:#334155}
+.mmh-q .wp-block-post-date{font-size:12px;color:#5b6b82}
+.mmh-q .wp-block-read-more{margin-top:auto!important;font-size:14px;font-weight:600;color:#1d4ed8;text-decoration:none}
+.mmh-q .wp-block-read-more:hover{text-decoration:underline}
+.mmh-q .wp-block-query-no-results p{margin:0;color:#5b6b82}
+</style>
+<section class="mmh mmh-hero"><div class="mmh-wrap">
+<p class="mmh-eye">INDIAN STOCK MARKET · EXPLAINED SIMPLY</p>
+<h1>Learn. Analyze. Grow.</h1>
+<p class="mmh-sub">Market updates, IPO details, stock case studies and a free SIP calculator – in one calm place.</p>
+<form class="mmh-search" id="mmh-form" role="search" method="get" action="/">
+<label class="mmh-sr" for="mmh-q">Search Mudra Monk</label>
+<input id="mmh-q" type="search" name="s" autocomplete="off" placeholder="Search stocks, IPOs, articles">
+<button type="submit">Search</button>
+<ul class="mmh-dd" id="mmh-dd" hidden></ul>
+</form>
+<nav class="mmh-quick" aria-label="Quick links"><a href="/stock-search/">Stock Search</a><a href="/stock-analysis/">Stock Analysis</a><a href="/ipo-updates/">IPO Updates</a><a href="/unlisted-shares/">Unlisted Shares</a><a href="/sip-calculator/">SIP Calculator</a><a href="/market-news/">Market News</a></nav>
+</div></section>
+<script>
+(function () {
+  var U = "https://raw.githubusercontent.com/mudramonkk-sudo/MudraMonk-Data/main/stocks.json";
+  var D = null, P = null;
+  var q = document.getElementById("mmh-q"), dd = document.getElementById("mmh-dd"), fm = document.getElementById("mmh-form");
+  if (!q) { return; }
+  function nm(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function load() {
+    if (P) { return P; }
+    P = fetch(U).then(function (r) { return r.json(); }).then(function (d) { D = d; return d; }).catch(function (e) { P = null; throw e; });
+    return P;
+  }
+  function by(a, b) { return (b[8] * b[2]) - (a[8] * a[2]); }
+  function find(t) {
+    t = t.trim().toLowerCase();
+    var r = [], r2 = [], i, s, a, y;
+    if (t.length < 2) { return r; }
+    for (i = 0; i < D.s.length; i++) {
+      s = D.s[i]; a = s[0].toLowerCase(); y = s[1].toLowerCase();
+      if (a.indexOf("amc -") > -1) { continue; }
+      if (a.indexOf(" etf") > -1) { continue; }
+      if (a.indexOf(t) === 0) { r.push(s); }
+      else if (y.indexOf(t) === 0) { r.push(s); }
+      else if (a.indexOf(t) > -1) { r2.push(s); }
+      else if (y.indexOf(t) > -1) { r2.push(s); }
+    }
+    r.sort(by); r2.sort(by);
+    return r.concat(r2).slice(0, 6);
+  }
+  function drop() {
+    if (q.value.trim().length < 2) { dd.hidden = true; return; }
+    load().then(function () {
+      var r = find(q.value), i, li, a, sp;
+      dd.innerHTML = "";
+      if (r.length === 0) { dd.hidden = true; return; }
+      for (i = 0; i < r.length; i++) {
+        li = document.createElement("li"); a = document.createElement("a");
+        a.href = "/stock-search/#s=" + encodeURIComponent(r[i][1]);
+        a.appendChild(document.createTextNode(nm(r[i][0])));
+        sp = document.createElement("span"); sp.textContent = "Price · Chart";
+        a.appendChild(sp); li.appendChild(a); dd.appendChild(li);
+      }
+      dd.hidden = false;
+    }).catch(function () { dd.hidden = true; });
+  }
+  q.addEventListener("input", drop);
+  q.addEventListener("focus", function () { load().catch(function () {}); });
+  q.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { dd.hidden = true; }
+    if (e.key === "ArrowDown") { var f = dd.querySelector("a"); if (f) { f.focus(); e.preventDefault(); } }
+  });
+  dd.addEventListener("keydown", function (e) {
+    var b = document.activeElement, nx;
+    if (e.key === "ArrowDown") { nx = b.parentNode.nextSibling; if (nx) { nx.firstChild.focus(); } e.preventDefault(); }
+    if (e.key === "ArrowUp") { nx = b.parentNode.previousSibling; if (nx) { nx.firstChild.focus(); } else { q.focus(); } e.preventDefault(); }
+    if (e.key === "Escape") { dd.hidden = true; q.focus(); }
+  });
+  document.addEventListener("click", function (e) {
+    if (!fm.contains(e.target)) { dd.hidden = true; }
+  });
+})();
+</script>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<style>
+.mmh-hero .mmh-wrap{padding-top:14px;padding-bottom:14px}
+.mmh-hero .mmh-eye,.mmh-hero .mmh-sub{display:none}
+.mmh-hero h1{font-size:clamp(24px,4vw,32px);margin:0 0 10px}
+.mmh-hero .mmh-search{margin-top:0}
+.mmh-hero .mmh-search input,.mmh-hero .mmh-search button{height:46px}
+.mmh-hero .mmh-search button{font-size:15px;padding:0 16px}
+.mmh-hero .mmh-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.mmh-hero .mmh-quick a{justify-content:center;gap:5px;height:38px;padding:0 4px;font-size:12.5px;white-space:nowrap;text-align:center}
+.mmh-hero .mmh-quick svg{width:15px;height:15px;flex:none;stroke:#7DD3FC;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:719px){.mmh-hero .mmh-quick{gap:6px}.mmh-hero .mmh-quick a{font-size:clamp(10px,2.9vw,12.5px);gap:4px;padding:0 2px;letter-spacing:-.1px}.mmh-hero .mmh-quick svg{width:13px;height:13px}}
+@media(min-width:720px){
+.mmh-hero .mmh-quick{display:flex;flex-wrap:wrap}
+.mmh-hero .mmh-quick a{padding:0 14px;font-size:13.5px}
+}
+</style>
+<script>
+(function () {
+  var nav = document.querySelector(".mmh-hero .mmh-quick");
+  if (!nav) { return; }
+  var NS = "http://www.w3.org/2000/svg";
+  var STAR = "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z";
+  var L = [
+    ["/ipo-updates/", "IPO Updates", [STAR]],
+    ["/sip-calculator/", "SIP Calculator", ["M3 17l6-6 4 4 8-8M15 7h6v6"]],
+    ["/market-news/", "Market Update", ["M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", "M9 8h6M9 12h6M9 16h4"]],
+    ["/stock-analysis/", "Stock Analysis", ["M4 20V10M10 20V4M16 20v-8M22 20H2"]],
+    ["/unlisted-shares/", "Unlisted Shares", [STAR]],
+    ["/wealth-checkup/", "Wealth Checkup", ["M3 12h4l3-7 4 14 3-7h4"]]
+  ];
+  nav.textContent = "";
+  var i, j, a, s, p;
+  for (i = 0; i < L.length; i++) {
+    a = document.createElement("a");
+    a.href = L[i][0];
+    s = document.createElementNS(NS, "svg");
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.setAttribute("aria-hidden", "true");
+    for (j = 0; j < L[i][2].length; j++) {
+      p = document.createElementNS(NS, "path");
+      p.setAttribute("d", L[i][2][j]);
+      s.appendChild(p);
+    }
+    a.appendChild(s);
+    a.appendChild(document.createTextNode(L[i][1]));
+    nav.appendChild(a);
+  }
+})();
+</script>
+<!-- /wp:html --><!-- wp:html -->
+<style>
+.mmd-trust{display:none}
+@media(min-width:900px){
+.mmh-hero{background:radial-gradient(800px 420px at 88% 10%,#254aa8 0,transparent 62%),radial-gradient(500px 300px at 0 100%,#12307f 0,transparent 70%),#0B1B4D;overflow:hidden}
+.mmh-hero:before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px}
+.mmh-hero .mmh-wrap{position:relative;display:grid;grid-template-columns:.9fr 1.2fr;gap:40px;align-items:center;padding-top:56px;padding-bottom:92px}
+.mmh-hero .mmd-l{min-width:0}
+.mmh-hero .mmh-eye{display:inline-block;margin:0;padding:7px 14px;border:1px solid #2f4f9e;background:rgba(56,189,248,.08);border-radius:30px;color:#7DD3FC;font-weight:700;letter-spacing:.14em}
+.mmh-hero h1{font-size:clamp(36px,3.6vw,48px);line-height:1.08;margin:18px 0 14px;letter-spacing:-.02em}
+.mmh-hero h1 span{background:linear-gradient(90deg,#7DD3FC,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mmh-hero .mmh-sub{display:block;font-size:17px;color:#cfe0ff;max-width:520px;margin-bottom:24px}
+.mmh-hero .mmh-search{max-width:540px;background:#fff;border-radius:16px;padding:7px;box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.mmh-hero .mmh-search input{height:48px;background:transparent}
+.mmh-hero .mmh-search input:focus{outline:0}
+.mmh-hero .mmh-search button{height:48px;border-radius:11px;padding:0 22px}
+.mmh-hero .mmh-dd{top:66px}
+.mmd-pop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;font-size:13.5px;color:#a9c0ee}
+.mmd-pop a{border:1px solid #34549f;padding:6px 12px;border-radius:20px;color:#e6efff;font-weight:600;text-decoration:none}
+.mmd-pop a:hover{background:rgba(255,255,255,.1)}
+.mmd-r{background:#fff;color:#0B1B4D;border-radius:22px;padding:22px;box-shadow:0 30px 60px rgba(0,0,0,.35);min-width:0}
+.mmd-rh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.mmd-rh h4{margin:0;font-size:12px;letter-spacing:.14em;color:#5B6B8C}
+.mmd-rh span{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#8a5a00;background:#FFF3D6;border:1px solid #F1D79A;padding:5px 11px;border-radius:20px;white-space:nowrap}
+.mmd-rh span:before{content:"";width:8px;height:8px;border-radius:50%;background:#E0A100}
+.mmd-ix{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.mmd-ix div{background:#F4F7FB;border-radius:14px;padding:12px 14px;min-width:0;border-top:3px solid #DCE6F7}
+.mmd-ix div.u{border-top-color:#B7E4C7}
+.mmd-ix div.d{border-top-color:#F5C2C0}
+.mmd-ix small{display:block;color:#5B6B8C;font-weight:700;font-size:12px}
+.mmd-ix b{display:block;font-size:21px;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.mmd-ix em{display:block;font-style:normal;font-size:11.5px;color:#5B6B8C;margin-top:5px}
+.mmd-pl{display:inline-block;font-style:normal;font-size:12px;font-weight:700;padding:3px 9px;border-radius:12px;white-space:nowrap}
+.mmd-pl.u{color:#16794C;background:#E7F7EE}
+.mmd-pl.d{color:#C0392B;background:#FDECEC}
+.mmd-pl.f{color:#5B6B8C;background:#EAF0FD}
+.mmd-br{margin:16px 0 4px}
+.mmd-brh{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-bottom:7px}
+.mmd-brh .u{color:#16794C}
+.mmd-brh .d{color:#C0392B}
+.mmd-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#EAF0FD;gap:2px}
+.mmd-bar i{display:block;height:100%}
+.mmd-bar .u{background:#2FA36B}
+.mmd-bar .d{background:#E0584B}
+.mmd-bar .f{background:#C8D4EC}
+.mmd-brs{font-size:11.5px;color:#5B6B8C;margin-top:6px}
+.mmd-ls{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;column-gap:26px}
+.mmd-ls .t{grid-column:1/-1;font-size:12px;letter-spacing:.12em;font-weight:700;color:#5B6B8C;margin:0 0 2px}
+.mmd-ls a{display:grid;grid-template-columns:30px 1fr auto auto;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid #EEF3FB;color:#0B1B4D;font-weight:600;font-size:13.5px;text-decoration:none}
+.mmd-ls a:hover{color:#1d4ed8}
+.mmd-ls .sn{white-space:nowrap}
+.mmd-ls .sp{font-variant-numeric:tabular-nums}
+.mmd-ls .mmd-pl{font-size:11.5px;padding:2px 7px}
+.mmd-av{width:30px;height:30px;border-radius:9px;background:linear-gradient(160deg,#3B82F6,#1E3A8A);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px}
+.mmd-fine{margin-top:12px;font-size:12px;color:#5B6B8C;line-height:1.5;background:#F4F7FB;border-radius:10px;padding:9px 11px}
+.mmd-trust{display:block;position:relative;z-index:31;margin-top:-48px;padding:0 20px;background:transparent;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.mmd-trust .in{max-width:1160px;margin:0 auto;background:#fff;border:1px solid #DCE6F7;border-radius:18px;box-shadow:0 14px 40px rgba(11,27,77,.1);display:grid;grid-template-columns:repeat(4,1fr)}
+.mmd-trust .in div{display:flex;gap:14px;align-items:center;padding:20px 24px;border-right:1px solid #DCE6F7}
+.mmd-trust .in div:last-child{border:0}
+.mmd-trust .ic{flex:none;width:44px;height:44px;border-radius:12px;background:#EAF2FF;display:flex;align-items:center;justify-content:center}
+.mmd-trust b{display:block;font-size:15px;color:#0B1B4D}
+.mmd-trust small{color:#5B6B8C;font-size:13px}
+}
+</style>
+<section class="mmd-trust" aria-label="Why Mudra Monk"><div class="in">
+<div><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><span><b>Education only</b><small>No buy or sell tips</small></span></div>
+<div><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8 15l4-4 3 3 5-6"/></svg></span><span><b>Official sources</b><small>Checked against NSE, BSE, SEBI</small></span></div>
+<div><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>Plain language</b><small>No jargon</small></span></div>
+<div><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V8a5 5 0 0110 0v3"/></svg></span><span><b>Free account</b><small>Sign up with your email</small></span></div>
+</div></section>
+<script>
+(function () {
+  try {
+    if (!window.matchMedia) { return; }
+    if (!window.matchMedia("(min-width:900px)").matches) { return; }
+    var hero = document.querySelector(".mmh-hero");
+    if (!hero) { return; }
+    var wrap = hero.querySelector(".mmh-wrap");
+    if (!wrap) { return; }
+    if (wrap.querySelector(".mmd-l")) { return; }
+    var eye = wrap.querySelector(".mmh-eye");
+    var h1 = wrap.querySelector("h1");
+    var sub = wrap.querySelector(".mmh-sub");
+    if (eye) { eye.textContent = "LEARN · ANALYZE · GROW"; }
+    if (h1) {
+      h1.textContent = "Understand the stock market in ";
+      var sp = document.createElement("span");
+      sp.textContent = "simple language";
+      h1.appendChild(sp);
+    }
+    if (sub) { sub.textContent = "Delayed NSE prices, charts and company overviews, plus IPO details, unlisted shares and free calculators. Education only, not investment advice."; }
+    var left = document.createElement("div");
+    left.className = "mmd-l";
+    while (wrap.firstChild) { left.appendChild(wrap.firstChild); }
+    var pop = document.createElement("div");
+    pop.className = "mmd-pop";
+    pop.appendChild(document.createTextNode("Popular: "));
+    var P = [["Reliance", "RELIANCE"], ["TCS", "TCS"], ["HDFC Bank", "HDFCBANK"], ["Infosys", "INFY"]];
+    var i, a;
+    for (i = 0; i < P.length; i++) {
+      a = document.createElement("a");
+      a.href = "/stock-search/#s=" + P[i][1];
+      a.textContent = P[i][0];
+      pop.appendChild(a);
+    }
+    var form = left.querySelector(".mmh-search");
+    if (form) { form.parentNode.insertBefore(pop, form.nextSibling); }
+    wrap.appendChild(left);
+    var right = document.createElement("div");
+    right.className = "mmd-r";
+    var head = document.createElement("div");
+    head.className = "mmd-rh";
+    var h4 = document.createElement("h4");
+    h4.textContent = "MARKET SNAPSHOT";
+    var up = document.createElement("span");
+    up.textContent = "Delayed data";
+    head.appendChild(h4);
+    head.appendChild(up);
+    var ix = document.createElement("div");
+    ix.className = "mmd-ix";
+    var br = document.createElement("div");
+    br.className = "mmd-br";
+    br.hidden = true;
+    var ls = document.createElement("div");
+    ls.className = "mmd-ls";
+    var lt = document.createElement("div");
+    lt.className = "t";
+    lt.textContent = "POPULAR STOCKS";
+    ls.appendChild(lt);
+    var fine = document.createElement("div");
+    fine.className = "mmd-fine";
+    fine.textContent = "Prices are delayed and shown for information only. Check NSE or your broker for real-time rates.";
+    right.appendChild(head);
+    right.appendChild(ix);
+    right.appendChild(br);
+    right.appendChild(ls);
+    right.appendChild(fine);
+    wrap.appendChild(right);
+    function num(v) { return Number(v).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function pct(p) { return (p > 0 ? "▲ +" : (p < 0 ? "▼ " : "")) + Number(p).toFixed(2) + "%"; }
+    function cl(p) { return p > 0 ? "u" : (p < 0 ? "d" : "f"); }
+    function mk(tag, cls, txt) {
+      var n = document.createElement(tag);
+      if (cls) { n.className = cls; }
+      if (txt !== undefined) { n.textContent = txt; }
+      return n;
+    }
+    var SY = { "Reliance": "RELIANCE", "HDFC Bank": "HDFCBANK", "TCS": "TCS", "Infosys": "INFY", "ICICI Bank": "ICICIBANK" };
+    function ini(n) {
+      var w = n.split(" ");
+      if (w.length > 1) { return (w[0].charAt(0) + w[1].charAt(0)).toUpperCase(); }
+      return n.substring(0, 2).toUpperCase();
+    }
+    fetch("https://raw.githubusercontent.com/mudramonkk-sudo/MudraMonk-Data/main/prices.json")
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.items) { return; }
+        up.textContent = "Delayed · updated " + d.updated.replace(/ IST$/, "");
+        var k, t, s, row, c;
+        for (k = 0; k < d.items.length; k++) {
+          t = d.items[k];
+          c = cl(t.pct);
+          if (k < 3) {
+            s = mk("div", c);
+            s.appendChild(mk("small", "", t.n));
+            s.appendChild(mk("b", "", num(t.p)));
+            s.appendChild(mk("span", "mmd-pl " + c, pct(t.pct)));
+            if (typeof t.ch === "number") {
+              s.appendChild(mk("em", "", (t.ch > 0 ? "+" : "") + num(t.ch) + " pts"));
+            }
+            ix.appendChild(s);
+          } else if (k < 8) {
+            row = mk("a");
+            row.href = SY[t.n] ? "/stock-search/#s=" + SY[t.n] : "/stock-search/";
+            row.appendChild(mk("span", "mmd-av", ini(t.n)));
+            row.appendChild(mk("span", "sn", t.n));
+            row.appendChild(mk("span", "sp", "₹" + num(t.p)));
+            row.appendChild(mk("span", "mmd-pl " + c, pct(t.pct)));
+            ls.appendChild(row);
+          }
+        }
+      })
+      .catch(function () { up.textContent = "Data not available right now"; });
+    fetch("https://raw.githubusercontent.com/mudramonkk-sudo/MudraMonk-Data/main/stocks.json")
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.s) { return; }
+        var u = 0, dn = 0, tot = 0, j, x;
+        for (j = 0; j < d.s.length; j++) {
+          x = d.s[j];
+          if (x[8] * x[2] >= 50000000) {
+            tot++;
+            if (x[4] > 0) { u++; }
+            if (x[4] < 0) { dn++; }
+          }
+        }
+        if (tot < 1) { return; }
+        var uw = u * 100 / tot, dw = dn * 100 / tot;
+        var hd = mk("div", "mmd-brh");
+        hd.appendChild(mk("span", "u", "▲ " + u.toLocaleString("en-IN") + " stocks up"));
+        hd.appendChild(mk("span", "d", dn.toLocaleString("en-IN") + " stocks down ▼"));
+        var bar = mk("div", "mmd-bar");
+        var b1 = mk("i", "u"); b1.style.width = uw.toFixed(1) + "%";
+        var b2 = mk("i", "f"); b2.style.width = (100 - uw - dw).toFixed(1) + "%";
+        var b3 = mk("i", "d"); b3.style.width = dw.toFixed(1) + "%";
+        bar.appendChild(b1); bar.appendChild(b2); bar.appendChild(b3);
+        br.appendChild(hd);
+        br.appendChild(bar);
+        br.appendChild(mk("div", "mmd-brs", "Market breadth · " + tot.toLocaleString("en-IN") + " NSE stocks with ₹5 Cr+ traded today"));
+        br.hidden = false;
+      })
+      .catch(function () { });
+  } catch (err) { }
+})();
+</script>
+<!-- /wp:html --><!-- wp:html -->
+<style>
+.mmt-w{display:inline-block;opacity:0;transform:translateY(10px);white-space:pre;transition:opacity .3s ease,transform .3s ease}
+.mmt-w.on{opacity:1;transform:none}
+.mmt-w.out{opacity:0;transform:translateY(-10px)}
+.mmt-g{background:linear-gradient(90deg,#7DD3FC,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mmt-c{display:inline-block;width:3px;height:.85em;background:#7DD3FC;margin-left:4px;vertical-align:-.08em;animation:mmtb .8s steps(1) infinite}
+@keyframes mmtb{50%{opacity:0}}
+.mmt-s{transition:opacity .5s ease}
+.mmt-chip{transition:opacity .35s ease,transform .35s ease}
+.mmt-chip.mmt-off{opacity:0;transform:translateY(8px)}
+.mmt-lb{transition:color .3s ease,text-shadow .3s ease}
+.mmt-lb.on{color:#fff;text-shadow:0 0 12px #38bdf8}
+</style>
+<script>
+(function () {
+  try {
+    if (!window.matchMedia) { return; }
+    if (!window.matchMedia("(min-width:900px)").matches) { return; }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
+    var hero = document.querySelector(".mmh-hero");
+    if (!hero) { return; }
+    var h1 = hero.querySelector(".mmd-l h1");
+    if (!h1) { return; }
+    if (h1.getAttribute("data-t")) { return; }
+    h1.setAttribute("data-t", "1");
+    h1.style.minHeight = h1.offsetHeight + "px";
+    var parts = [], i, n, k, w, ws;
+    for (i = 0; i < h1.childNodes.length; i++) {
+      n = h1.childNodes[i];
+      ws = n.textContent.split(" ");
+      for (k = 0; k < ws.length; k++) {
+        if (ws[k] !== "") { parts.push([ws[k], n.nodeType === 1]); }
+      }
+    }
+    while (h1.firstChild) { h1.removeChild(h1.firstChild); }
+    var els = [];
+    for (i = 0; i < parts.length; i++) {
+      w = document.createElement("span");
+      w.className = "mmt-w" + (parts[i][1] ? " mmt-g" : "");
+      w.textContent = parts[i][0] + (i < parts.length - 1 ? " " : "");
+      h1.appendChild(w);
+      els.push(w);
+    }
+    var c = document.createElement("span");
+    c.className = "mmt-c";
+    h1.appendChild(c);
+    var sub = hero.querySelector(".mmh-sub");
+    if (sub) { sub.classList.add("mmt-s"); }
+    var chips = hero.querySelectorAll(".mmd-pop a");
+    for (i = 0; i < chips.length; i++) { chips[i].classList.add("mmt-chip"); }
+    var eye = hero.querySelector(".mmh-eye");
+    var lbs = [];
+    if (eye) {
+      var words = ["LEARN", "ANALYZE", "GROW"];
+      eye.textContent = "";
+      for (i = 0; i < words.length; i++) {
+        var b = document.createElement("b");
+        b.className = "mmt-lb";
+        b.style.fontWeight = "inherit";
+        b.textContent = words[i];
+        eye.appendChild(b);
+        lbs.push(b);
+        if (i < words.length - 1) { eye.appendChild(document.createTextNode(" · ")); }
+      }
+    }
+    function sleep(t) {
+      return new Promise(function (r) { setTimeout(r, t); });
+    }
+    function wake() {
+      if (!document.hidden) { return Promise.resolve(); }
+      return sleep(800).then(wake);
+    }
+    function setChips(off) {
+      var q;
+      for (q = 0; q < chips.length; q++) {
+        if (off) { chips[q].classList.add("mmt-off"); } else { chips[q].classList.remove("mmt-off"); }
+      }
+    }
+    async function loop() {
+      var a, z, l;
+      if (sub) { sub.style.opacity = 0; }
+      setChips(true);
+      await sleep(350);
+      for (;;) {
+        await wake();
+        for (a = 0; a < els.length; a++) {
+          els[a].classList.add("on");
+          await sleep(300);
+        }
+        if (sub) { sub.style.opacity = 1; }
+        for (z = 0; z < chips.length; z++) {
+          chips[z].classList.remove("mmt-off");
+          await sleep(160);
+        }
+        for (l = 0; l < lbs.length; l++) {
+          lbs[l].classList.add("on");
+          await sleep(450);
+          lbs[l].classList.remove("on");
+        }
+        await sleep(1500);
+        for (a = 0; a < els.length; a++) { els[a].classList.add("out"); }
+        if (sub) { sub.style.opacity = 0; }
+        setChips(true);
+        await sleep(700);
+        for (a = 0; a < els.length; a++) {
+          els[a].classList.remove("on");
+          els[a].classList.remove("out");
+        }
+        await sleep(400);
+      }
+    }
+    loop();
+  } catch (err) { }
+})();
+</script>
+<!-- /wp:html --><!-- wp:html -->
+<div class="tradingview-widget-container">
+  <div class="tradingview-widget-container__widget"></div>
+  <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+  {
+    "symbols": [
+      {"proName": "BSE:SENSEX", "title": "Sensex"},
+      {"proName": "BSE:RELIANCE", "title": "Reliance"},
+      {"proName": "BSE:TCS", "title": "TCS"},
+      {"proName": "BSE:HDFCBANK", "title": "HDFC Bank"},
+      {"proName": "BSE:INFY", "title": "Infosys"},
+      {"proName": "BSE:SBIN", "title": "SBI"},
+      {"proName": "FX_IDC:USDINR", "title": "USD/INR"},
+      {"proName": "TVC:GOLD", "title": "Gold"}
+    ],
+    "showSymbolLogo": false,
+    "colorTheme": "light",
+    "isTransparent": false,
+    "displayMode": "adaptive",
+    "locale": "en"
+  }
+  </script>
+</div>
+<!-- /wp:html -->
+
+<!-- wp:shortcode -->
+[mm_pulse]
+<!-- /wp:shortcode --><!-- wp:shortcode -->
+[mm_markets]
+<!-- /wp:shortcode -->
+
+
+<!-- wp:html -->
+<section class="mmh mmh-sec"><div class="mmh-wrap">
+<div class="mmh-sh"><div><small>LEARN · FUNDAMENTAL ANALYSIS</small><h2>Latest case studies</h2></div><a href="/stock-analysis/">View all →</a></div>
+</div></section>
+<!-- /wp:html -->
+
+<!-- wp:group {"className":"mmh mmh-sec mmh-q","style":{"spacing":{"padding":{"top":"0","bottom":"8px"}}},"layout":{"type":"default"}} -->
+<div class="wp-block-group mmh mmh-sec mmh-q" style="padding-top:0;padding-bottom:8px"><!-- wp:group {"className":"mmh-wrap","layout":{"type":"default"}} -->
+<div class="wp-block-group mmh-wrap"><!-- wp:query {"queryId":21,"query":{"perPage":3,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":false,"taxQuery":{"category":[25]},"parents":[]},"layout":{"type":"default"}} -->
+<div class="wp-block-query"><!-- wp:post-template {"layout":{"type":"default"}} -->
+<!-- wp:paragraph {"className":"mmh-tag"} -->
+<p class="mmh-tag">Case study</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:post-title {"level":3,"isLink":true} /-->
+
+<!-- wp:post-excerpt {"excerptLength":18} /-->
+
+<!-- wp:read-more {"content":"Read case study →"} /-->
+<!-- /wp:post-template -->
+
+<!-- wp:query-no-results -->
+<!-- wp:paragraph -->
+<p>New case studies coming soon.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:query-no-results --></div>
+<!-- /wp:query --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:html -->
+<style>
+.mmh-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.mmh-tool{background:#fff;border:1px solid #dde4ee;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;text-decoration:none;transition:border-color .2s,box-shadow .2s}
+.mmh-tool:hover{border-color:#93b4f5;box-shadow:0 8px 24px rgba(15,27,45,.08)}
+.mmh-tool .ic{width:40px;height:40px;border-radius:10px;background:#eaf0fd;display:flex;align-items:center;justify-content:center}
+.mmh-tool b{font-size:15px;color:#1d4ed8}
+.mmh-tool span{font-size:12.5px;color:#5b6b82}
+</style>
+<section class="mmh mmh-sec"><div class="mmh-wrap">
+<div class="mmh-sh"><div><small>FREE TOOLS</small><h2>Plan and learn</h2></div></div>
+<div class="mmh-tools">
+<a class="mmh-tool" href="/sip-calculator/"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h2"/></svg></span><b>SIP Calculator</b><span>Monthly SIP growth</span></a>
+<a class="mmh-tool" href="/sip-calculator/"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19h16M6 16l4-5 3 3 5-7"/></svg></span><b>Lumpsum</b><span>One-time investment</span></a>
+<a class="mmh-tool" href="/ipo-updates/"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M5 8l7-5 7 5M5 21h14"/></svg></span><b>IPO Updates</b><span>Dates and details</span></a>
+<a class="mmh-tool" href="/stock-market-learning/"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6l9-3 9 3-9 3-9-3zM7 8v6c0 2 2.5 3 5 3s5-1 5-3V8"/></svg></span><b>Learning</b><span>Market basics</span></a>
+</div>
+</div></section>
+<!-- /wp:html -->
+
+<!-- wp:html -->
+<style>
+.mmx-sip{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#0B1B4D}
+.mmx-sip-card{margin:18px 0 8px;background:#fff;border:1px solid #DCE6F7;border-radius:20px;padding:26px;display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:center}
+.mmx-sip h3{margin:0 0 4px;font-size:20px;font-weight:800;color:#0B1B4D}
+.mmx-sip .lead{margin:0 0 18px;font-size:14px;color:#5B6B8C}
+.mmx-sip .row{margin-bottom:18px}
+.mmx-sip .row div{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.mmx-sip .row b{color:#1d4ed8}
+.mmx-sip input[type=range]{width:100%;margin-top:8px;accent-color:#1d4ed8}
+.mmx-sip .fine{margin:0;font-size:12px;color:#5B6B8C}
+.mmx-sip .out small{display:block;font-size:13px;color:#5B6B8C;font-weight:600}
+.mmx-sip .out strong{display:block;margin:4px 0 14px;font-size:38px;font-weight:800;color:#0B1B4D;font-variant-numeric:tabular-nums}
+.mmx-sip .bar{display:flex;height:12px;border-radius:8px;overflow:hidden;background:#EAF0FD}
+.mmx-sip .bar i{display:block;height:100%;background:#9DB8EE;transition:width .3s}
+.mmx-sip .bar s{flex:1;background:#1d4ed8;text-decoration:none}
+.mmx-sip .leg{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px;font-weight:600;flex-wrap:wrap}
+.mmx-sip .leg span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:#9DB8EE}
+.mmx-sip .leg span+span:before{background:#1d4ed8}
+.mmx-sip .go{display:inline-flex;align-items:center;margin-top:16px;min-height:44px;padding:0 18px;border-radius:10px;background:#1d4ed8;color:#fff;font-weight:600;font-size:14px;text-decoration:none}
+.mmx-sip .go:hover{background:#1e40af;color:#fff}
+@media(max-width:760px){.mmx-sip-card{grid-template-columns:1fr;padding:20px}.mmx-sip .out strong{font-size:30px}}
+</style>
+<section class="mmx-sip" aria-label="Quick SIP calculator"><div class="mmh-wrap">
+<div class="mmx-sip-card">
+<div>
+<h3>Quick SIP calculator</h3>
+<p class="lead">Move the sliders to see how a monthly SIP could grow.</p>
+<div class="row"><div><label for="mmx-a">Monthly SIP</label><b id="mmx-av">₹5,000</b></div><input id="mmx-a" type="range" min="500" max="100000" step="500" value="5000"></div>
+<div class="row"><div><label for="mmx-r">Expected return (yearly)</label><b id="mmx-rv">12%</b></div><input id="mmx-r" type="range" min="1" max="20" step="0.5" value="12"></div>
+<div class="row"><div><label for="mmx-y">Time period</label><b id="mmx-yv">10 years</b></div><input id="mmx-y" type="range" min="1" max="40" step="1" value="10"></div>
+<p class="fine">Returns are assumed, not guaranteed. For learning only.</p>
+</div>
+<div class="out" aria-live="polite">
+<small>Estimated value</small>
+<strong id="mmx-fv">₹11,61,695</strong>
+<div class="bar"><i id="mmx-bi" style="width:51.7%"></i><s></s></div>
+<div class="leg"><span id="mmx-inv">Invested ₹6,00,000</span><span id="mmx-gn">Gains ₹5,61,695</span></div>
+<a class="go" href="/sip-calculator/">Open full SIP calculator</a>
+</div>
+</div>
+</div></section>
+<script>
+(function () {
+  var a = document.getElementById("mmx-a"), r = document.getElementById("mmx-r"), y = document.getElementById("mmx-y");
+  if (!a || !r || !y) { return; }
+  function rs(v) { return "₹" + Math.round(v).toLocaleString("en-IN"); }
+  function calc() {
+    var A = +a.value, R = +r.value, Y = +y.value, i = R / 1200, n = Y * 12;
+    var fv = A * ((Math.pow(1 + i, n) - 1) / i) * (1 + i), inv = A * n;
+    document.getElementById("mmx-av").textContent = rs(A);
+    document.getElementById("mmx-rv").textContent = R + "%";
+    document.getElementById("mmx-yv").textContent = Y + (Y === 1 ? " year" : " years");
+    document.getElementById("mmx-fv").textContent = rs(fv);
+    document.getElementById("mmx-inv").textContent = "Invested " + rs(inv);
+    document.getElementById("mmx-gn").textContent = "Gains " + rs(fv - inv);
+    document.getElementById("mmx-bi").style.width = (inv / fv * 100).toFixed(1) + "%";
+  }
+  a.addEventListener("input", calc); r.addEventListener("input", calc); y.addEventListener("input", calc);
+  calc();
+})();
+</script>
+<!-- /wp:html --><!-- wp:html -->
+<style>
+@media(min-width:900px){.mmd-trust{margin-top:22px}.mmh-hero .mmh-wrap{padding-bottom:56px}}
+.mmd-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;counter-reset:st}
+.mmd-st{position:relative;background:#fff;border:1px solid #dde4ee;border-radius:16px;padding:30px 20px 20px}
+.mmd-st:before{counter-increment:st;content:counter(st);position:absolute;top:-14px;left:20px;width:30px;height:30px;border-radius:50%;background:#1d4ed8;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(37,99,235,.35)}
+.mmd-st b{display:block;font-size:17px;color:#0f1b2d;margin-bottom:6px}
+.mmd-st span{font-size:14px;line-height:1.55;color:#5b6b82}
+</style>
+<section class="mmh mmh-sec"><div class="mmh-wrap" style="padding-top:18px">
+<div class="mmh-sh"><div><small>HOW IT WORKS</small><h2>Three simple steps</h2></div></div>
+<div class="mmd-how">
+<div class="mmd-st"><b>Search</b><span>Type any NSE stock name or symbol in the search box.</span></div>
+<div class="mmd-st"><b>Understand</b><span>See the price, chart, company overview and our case studies.</span></div>
+<div class="mmd-st"><b>Decide yourself</b><span>We never give advice. Talk to a SEBI-registered adviser before you invest.</span></div>
+</div>
+</div></section>
+<!-- /wp:html --><!-- wp:html -->
+<section class="mmh mmh-sec"><div class="mmh-wrap">
+<div class="mmh-sh"><div><small>MARKET NEWS</small><h2>Latest news</h2></div><a href="/market-news/">All news →</a></div>
+</div></section>
+<!-- /wp:html -->
+
+<!-- wp:group {"className":"mmh mmh-sec mmh-q","style":{"spacing":{"padding":{"top":"0","bottom":"40px"}}},"layout":{"type":"default"}} -->
+<div class="wp-block-group mmh mmh-sec mmh-q" style="padding-top:0;padding-bottom:40px"><!-- wp:group {"className":"mmh-wrap","layout":{"type":"default"}} -->
+<div class="wp-block-group mmh-wrap"><!-- wp:query {"queryId":22,"query":{"perPage":3,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":false,"taxQuery":{"category":[18,21]},"parents":[]},"layout":{"type":"default"}} -->
+<div class="wp-block-query"><!-- wp:post-template {"layout":{"type":"default"}} -->
+<!-- wp:post-date /-->
+
+<!-- wp:post-title {"level":3,"isLink":true} /-->
+
+<!-- wp:read-more {"content":"Read →"} /-->
+<!-- /wp:post-template -->
+
+<!-- wp:query-no-results -->
+<!-- wp:paragraph -->
+<p>Latest market news coming soon.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:query-no-results --></div>
+<!-- /wp:query --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"mmh mmh-sec","style":{"spacing":{"padding":{"top":"32px","bottom":"40px","left":"20px","right":"20px"}}},"layout":{"type":"constrained","contentSize":"640px"}} -->
+<div class="wp-block-group mmh mmh-sec" style="padding-top:32px;padding-right:20px;padding-bottom:40px;padding-left:20px"><!-- wp:heading {"textAlign":"center","level":2} -->
+<h2 class="wp-block-heading has-text-align-center">Get new analysis in your inbox</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"align":"center"} -->
+<p class="has-text-align-center">Free stock market learning in simple language. No spam. Educational content only, not investment advice.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:jetpack/subscriptions {"buttonOnNewLine":false,"showSubscribersTotal":false,"submitButtonText":"Subscribe"} /--></div>
+<!-- /wp:group --><!-- wp:html -->
+<style>
+.mmh-soc{background:#0B1B4D;color:#fff;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.mmh-soc .mmh-wrap{padding-top:24px;padding-bottom:24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.mmh-soc h3{margin:0 0 4px;font-size:18px;color:#fff}
+.mmh-soc p{margin:0;color:#cbd5e1;font-size:14px}
+.mmh-sb{display:flex;gap:8px;flex-wrap:wrap}
+.mmh-sb a{height:42px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid #2e4a8a;color:#fff;font-size:14px;font-weight:600;text-decoration:none}
+.mmh-sb a:hover{background:rgba(255,255,255,.14)}
+.mmh-disc{background:#08133a;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.mmh-disc .mmh-wrap{padding-top:16px;padding-bottom:16px}
+.mmh-dbox{display:flex;gap:12px;align-items:flex-start;border:1px solid rgba(248,113,113,.35);border-left:4px solid #F87171;border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.03)}
+.mmh-dbox svg{flex:0 0 20px;margin-top:2px}
+.mmh-dbox p{margin:0;color:#b8c5e0;font-size:13px;line-height:1.6}
+.mmh-dbox b{color:#fff}
+.mmh-dbox a{color:#7DD3FC;font-weight:700;white-space:nowrap;text-decoration:none}
+.mmh-dbox a:hover{text-decoration:underline}
+</style>
+<section class="mmh mmh-soc"><div class="mmh-wrap">
+<div><h3>Follow Mudra Monk</h3><p>Daily market videos and simple explainers.</p></div>
+<div class="mmh-sb">
+<a href="https://www.youtube.com/@mudramonk" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>YouTube</a>
+<a href="https://www.instagram.com/mudra.monk/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Instagram</a>
+<a href="https://x.com/Mudramonk" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>X</a>
+</div>
+</div></section>
+<section class="mmh mmh-disc"><div class="mmh-wrap">
+<div class="mmh-dbox" role="note">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16.5v.5"/></svg>
+<p><b>Not SEBI-registered.</b> Mudra Monk is not a SEBI-registered Investment Adviser or Research Analyst. All content is for education only and is not a recommendation to buy, sell or hold any security. Investments in the securities market are subject to market risks; read all related documents carefully before investing. <a href="/disclaimer/">Read full disclaimer &rarr;</a></p>
+</div>
+</div></section>
+<!-- /wp:html --><!-- wp:html -->
+<style>.mmd-trust{display:none!important}@media(min-width:900px){.mmh-hero .mmh-wrap{padding-bottom:40px!important}}</style>
+<!-- /wp:html --><!-- wp:html -->
+<style id="mmx-search-fix">
+.mmh-hero .mmh-search{position:relative;z-index:60!important}
+.mmh-hero .mmh-dd{z-index:70!important;background:#fff!important;max-height:min(340px,60vh);overflow-y:auto;overscroll-behavior:contain}
+@media(min-width:900px){.mmh-hero{overflow:visible!important;overflow-x:clip!important}}
+.mmd-ls{column-gap:16px!important}
+.mmd-ls a{grid-template-columns:30px minmax(0,1fr) auto auto!important;gap:7px!important}
+@media(min-width:900px) and (max-width:1120px){.mmd-ls{grid-template-columns:1fr!important}}
+.mmh-hero:focus-within .mmt-w{opacity:1!important;transform:none!important}
+</style>
+<!-- /wp:html --><!-- wp:html -->
+<script>
+(function () {
+  try {
+    if (window.matchMedia) { if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; } }
+    
+    /* logo ring */
+    var logo = document.querySelector(".wp-block-site-logo img, header img[alt*='Mudra'], header img[src*='mudra']");
+    if (logo) { logo.style.borderRadius = "50%"; logo.classList.add("mmx-ring"); }
+
+    /* typing placeholder in hero search */
+    var inp = document.querySelector(".mmh-hero .mmh-search input");
+    if (inp) {
+      var words = [inp.getAttribute("placeholder") || "Search stocks, IPOs, articles", "Reliance", "TCS", "Upcoming IPOs", "Tata Motors"];
+      var w = 0, c = 0, del = false, hold = 0;
+      var tick = setInterval(function () {
+        if (document.activeElement === inp || inp.value) { inp.setAttribute("placeholder", words[0]); return; }
+        if (hold > 0) { hold--; return; }
+        var s = words[w];
+        if (!del) { c++; if (c >= s.length) { del = true; hold = 18; } }
+        else { c--; if (c <= 0) { del = false; w = (w + 1) % words.length; hold = 4; } }
+        inp.setAttribute("placeholder", s.slice(0, c));
+      }, 75);
+    }
+
+    /* count-up for index values once delayed data arrives */
+    var done = new WeakSet();
+    function countUp(el) {
+      var txt = (el.textContent || "").trim();
+      var num = parseFloat(txt.replace(/[^0-9.\-]/g, ""));
+      if (!isFinite(num) || num === 0 || done.has(el)) { return; }
+      done.add(el);
+      var dec = (txt.split(".")[1] || "").replace(/[^0-9]/g, "").length;
+      var pre = txt.match(/^[^0-9\-]*/)[0];
+      var t0 = null, dur = 1400;
+      function step(ts) {
+        if (!t0) { t0 = ts; }
+        var k = Math.min((ts - t0) / dur, 1), e = 1 - Math.pow(1 - k, 3);
+        var v = num * (0.96 + 0.04 * e);
+        el.textContent = pre + v.toLocaleString("en-IN", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+        if (k < 1) { requestAnimationFrame(step); } else { el.textContent = txt; }
+      }
+      requestAnimationFrame(step);
+    }
+    function scanIx() { var b = document.querySelectorAll(".mmd-ix b"); for (var i = 0; i < b.length; i++) { countUp(b[i]); } }
+    var ix = document.querySelector(".mmd-ix");
+    if (ix ? !!window.MutationObserver : false) {
+      scanIx();
+      var mo = new MutationObserver(function () { scanIx(); });
+      mo.observe(ix, { childList: true, subtree: true, characterData: true });
+      setTimeout(function () { mo.disconnect(); }, 20000);
+    }
+
+    /* gentle reveal for lower sections */
+    if ("IntersectionObserver" in window) {
+      var sel = ".mmh-sh, .mmh-tool, .mmd-st, .wp-block-post-template > li, .mmx-sip-card, .mmh-dbox";
+      var els = document.querySelectorAll(sel);
+      var io = new IntersectionObserver(function (ents) {
+        ents.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("mmx-in"); io.unobserve(en.target); } });
+      }, { rootMargin: "0px 0px -8% 0px" });
+      for (var i = 0; i < els.length; i++) {
+        var r = els[i].getBoundingClientRect();
+        if (r.top < window.innerHeight) { continue; }
+        els[i].classList.add("mmx-rv");
+        els[i].style.transitionDelay = ((i % 4) * 0.08) + "s";
+        io.observe(els[i]);
+      }
+    }
+  } catch (e) {}
+})();
+</script>
+<!-- /wp:html -->
