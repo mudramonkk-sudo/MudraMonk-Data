@@ -1,4 +1,4 @@
-# One-off helper: full site review.
+# One-off helper: targeted recheck.
 name: pagecheck
 on:
   push:
@@ -9,88 +9,42 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
     steps:
       - run: |
           mkdir out && cd out
-          pip install -q playwright requests && python -m playwright install --with-deps chromium >/dev/null
+          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
           cat > t.py <<'PY'
-          import json, re, time, requests
-          from urllib.parse import urlparse, urljoin
+          import json
           from playwright.sync_api import sync_playwright
-          S=requests.Session(); S.headers['User-Agent']='Mozilla/5.0 (X11; Linux x86_64) Chrome/120 MudraMonkCheck'
-          R={'sitemap':[],'status':{},'pages':{},'links_bad':{},'errs':[]}
-          def get(u,**k):
-              for a in range(4):
-                  try:
-                      r=S.get(u,timeout=40,**k)
-                      if r.status_code==429: time.sleep(20); continue
-                      return r
-                  except Exception as e: err=str(e); time.sleep(3)
-              return None
-          # sitemap
-          urls=set()
-          r=get('https://mudramonk.com/sitemap.xml')
-          sm=re.findall(r'<loc>([^<]+)</loc>',r.text if r else '')
-          for s in sm:
-              if s.endswith('.xml'):
-                  rr=get(s); urls.update(re.findall(r'<loc>([^<]+)</loc>',rr.text if rr else ''))
-              else: urls.add(s)
-          urls={u for u in urls if not u.endswith('.xml') and '/wp-content/' not in u}
-          R['sitemap']=sorted(urls)
-          # status + collect internal links
-          links={}
-          for u in sorted(urls):
-              rr=get(u); time.sleep(0.6)
-              R['status'][u]=rr.status_code if rr else 'ERR'
-              if rr is not None and rr.status_code==200:
-                  for h in re.findall(r'href="([^"#]+)',rr.text):
-                      h=urljoin(u,h.replace('&amp;','&'))
-                      if urlparse(h).netloc in ('mudramonk.com','www.mudramonk.com') and '/wp-' not in h and '?' not in h and 'xmlrpc' not in h and '/feed' not in h:
-                          links.setdefault(h,set()).add(u)
-          for h,src in links.items():
-              if h in R['status']: continue
-              rr=get(h,allow_redirects=True); time.sleep(0.4)
-              code=rr.status_code if rr else 'ERR'
-              R['status'][h]=code
-              if code!=200: R['links_bad'][h]={'code':code,'final':rr.url if rr else '','from':sorted(src)[:4]}
-          # browser checks
-          key=['https://mudramonk.com/','https://mudramonk.com/market-news/','https://mudramonk.com/stock-screener/','https://mudramonk.com/stock-view/?tvwidgetsymbol=BSE%3ATCS','https://mudramonk.com/stock-analysis/','https://mudramonk.com/calculators/','https://mudramonk.com/ipo-updates/','https://mudramonk.com/unlisted-shares/','https://mudramonk.com/wealth-checkup/','https://mudramonk.com/stock-market-learning/','https://mudramonk.com/about/','https://mudramonk.com/contact/']
-          pages=[u for u in sorted(urls) if u.count('/')<=4]
-          posts=[u for u in sorted(urls) if u not in pages]
-          test=list(dict.fromkeys(key+pages+posts[:12]))
-          JS="""()=>{const o={};const de=document.documentElement;o.ovx=de.scrollWidth-innerWidth;
-          o.wide=[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>innerWidth+2&&getComputedStyle(e).position!=='fixed'}).slice(0,4).map(e=>e.tagName+'.'+(e.className||'').toString().slice(0,40)+' r='+Math.round(e.getBoundingClientRect().right));
-          o.h1=[...document.querySelectorAll('h1')].map(h=>h.textContent.trim().slice(0,60));
-          o.title=document.title;o.badimg=[...document.images].filter(i=>i.complete&&i.naturalWidth===0&&i.src).map(i=>i.src.slice(0,100)).slice(0,5);
-          o.noalt=[...document.images].filter(i=>!i.hasAttribute('alt')).length;
-          o.tvlinks=[...document.querySelectorAll('a[href*="tradingview.com"]')].map(a=>a.href.slice(0,80)).slice(0,5);
-          o.emptylinks=[...document.querySelectorAll('a')].filter(a=>!a.textContent.trim()&&!a.querySelector('img,svg')&&!a.getAttribute('aria-label')).length;
-          o.share=!!document.getElementById('mm-share');
-          o.textbits=[...document.querySelectorAll('main p, main h2, main h3, main li')].map(e=>e.textContent).filter(t=>/undefined|NaN|\\{\\{|null%|\\[object|Lorem|TODO|demo/i.test(t)).map(t=>t.trim().slice(0,80)).slice(0,5);
-          o.small=[...document.querySelectorAll('a,button')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&(r.height<24)&&innerWidth<500&&e.closest('main')}).length;
-          return o;}"""
+          R={}
+          def scroll(pg):
+              h=pg.evaluate('document.body.scrollHeight')
+              for y in range(0,h,500): pg.evaluate(f'scrollTo(0,{y})'); pg.wait_for_timeout(350)
+              pg.wait_for_timeout(2500)
           with sync_playwright() as p:
               b=p.chromium.launch()
-              for vw,name in [((1366,900),'d'),((390,844),'m')]:
-                  ctx=b.new_context(viewport={'width':vw[0],'height':vw[1]},is_mobile=(name=='m'),has_touch=(name=='m'),device_scale_factor=1)
-                  for i,u in enumerate(test):
-                      if name=='m' or u in key or i<30:
-                          pg=ctx.new_page(); info={'errs':[],'con':[],'fail':[]}
-                          pg.on('pageerror',lambda e,info=info: info['errs'].append(str(e)[:160]))
-                          pg.on('console',lambda m,info=info: info['con'].append(m.text[:160]) if m.type=='error' else None)
-                          pg.on('response',lambda r,info=info: info['fail'].append(str(r.status)+' '+r.url[:110]) if r.status>=400 and 'mudramonk' in r.url else None)
-                          try:
-                              t0=time.time(); pg.goto(u,wait_until='load',timeout=60000); info['load_s']=round(time.time()-t0,1)
-                              pg.wait_for_timeout(5000)
-                              info.update(pg.evaluate(JS))
-                              if u in key:
-                                  fn=name+'_'+re.sub(r'[^a-z0-9]+','_',urlparse(u).path+'_'+urlparse(u).query)[:40]+'.jpg'
-                                  pg.screenshot(path=fn,full_page=True,type='jpeg',quality=45)
-                          except Exception as e: info['errs'].append('NAV '+str(e)[:120])
-                          R['pages'].setdefault(u,{})[name]=info
-                          pg.close(); time.sleep(1)
-                  ctx.close()
+              ctx=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+              pg=ctx.new_page(); pg.goto('https://mudramonk.com/?v=60',wait_until='load'); pg.wait_for_timeout(3000); scroll(pg)
+              R['home_blocks']=pg.evaluate("""[...document.querySelectorAll('main > *, .entry-content > *, .wp-block-post-content > *')].map(e=>{const r=e.getBoundingClientRect();return [e.tagName+'.'+String(e.className).slice(0,30),Math.round(r.top+scrollY),Math.round(r.height),e.innerText.trim().slice(0,40)]}).filter(x=>x[2]>300)""")
+              R['home_gaps']=pg.evaluate("""(()=>{const out=[];const els=[...document.querySelectorAll('body *')].filter(e=>e.offsetHeight>0&&e.children.length===0&&(e.innerText||e.tagName=='IFRAME'||e.tagName=='IMG'||e.tagName=='svg'));const ys=els.map(e=>{const r=e.getBoundingClientRect();return [r.top+scrollY,r.bottom+scrollY]}).sort((a,b)=>a[0]-b[0]);let end=0;for(const [t,bm] of ys){if(t-end>250)out.push([Math.round(end),Math.round(t)]);end=Math.max(end,bm);}return out})()""")
+              pg.screenshot(path='home.jpg',full_page=True,type='jpeg',quality=40)
+              pg=ctx.new_page(); pg.goto('https://mudramonk.com/stock-view/?tvwidgetsymbol=BSE%3ATCS',wait_until='load'); pg.wait_for_timeout(3000); scroll(pg)
+              R['sv_frames']=[f.url[:90] for f in pg.frames]
+              R['sv_heights']=pg.evaluate("[...document.querySelectorAll('#sv-fin iframe,#sv-prof iframe,#sv-chart iframe')].map(i=>i.offsetHeight)")
+              pg.locator('#financials').scroll_into_view_if_needed(); pg.wait_for_timeout(3000); pg.screenshot(path='sv_fin.jpg',type='jpeg',quality=50)
+              pg=ctx.new_page(); pg.goto('https://mudramonk.com/wealth-checkup/',wait_until='load'); pg.wait_for_timeout(4000)
+              R['wc_overlap']=pg.evaluate("""(()=>{const s=document.getElementById('mm-share');if(!s)return 'noshare';const a=s.getBoundingClientRect();return [...document.querySelectorAll('button,a')].filter(e=>e!==s&&!s.contains(e)).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&!(r.right<a.left||r.left>a.right||r.bottom<a.top||r.top>a.bottom)}).map(e=>e.textContent.trim().slice(0,20))})()""")
+              pg.screenshot(path='wc.jpg',type='jpeg',quality=50)
+              for u in ['https://mudramonk.com/adf-foods-fundamental-analysis-fy27/','https://mudramonk.com/chart-patterns/']:
+                  pg=ctx.new_page(); pg.goto(u,wait_until='load'); pg.wait_for_timeout(2000)
+                  R['tbl '+u]=pg.evaluate("""[...document.querySelectorAll('table')].map(t=>{let p=t.parentElement,ok=false;for(let i=0;i<4&&p;i++){const o=getComputedStyle(p).overflowX;if(o=='auto'||o=='scroll'){ok=true;break}p=p.parentElement}return [Math.round(t.getBoundingClientRect().width),ok]})""")
+              pg=ctx.new_page(); pg.goto('https://mudramonk.com/unlisted-shares/',wait_until='load'); pg.wait_for_timeout(2000)
+              R['unl_h']=pg.evaluate("[...document.querySelectorAll('h1,h2')].map(h=>h.tagName+':'+h.textContent.trim().slice(0,40))")
+              pg=ctx.new_page(); pg.goto('https://mudramonk.com/disclaimer/',wait_until='load'); pg.wait_for_timeout(2000)
+              R['disc_prices']=pg.evaluate("document.body.innerText.match(/[^.]*(Upstox|market price|TradingView)[^.]*\\./gi)")
+              pg=ctx.new_page(); pg.goto('https://mudramonk.com/stock-market-learning/',wait_until='load'); pg.wait_for_timeout(2000)
+              R['learn_top']=pg.evaluate("[...document.querySelectorAll('main *')].slice(0,6).map(e=>e.tagName+'.'+String(e.className).slice(0,40)+' h='+e.offsetHeight)")
               b.close()
           json.dump(R,open('audit.json','w'),indent=1)
           PY
