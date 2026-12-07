@@ -1,4 +1,4 @@
-# One-off helper: cache check on plain home URL.
+# One-off helper: security check (read-only).
 name: pagecheck
 on:
   push:
@@ -9,30 +9,53 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - run: |
           mkdir out && cd out
-          for u in "https://mudramonk.com/" "https://mudramonk.com/market-news/" "https://www.mudramonk.com/"; do echo "== $u" >> h.txt; curl -sIL "$u" | grep -iE "^HTTP|cache|age:|x-ac|x-nananana|server|expires|last-modified" >> h.txt; curl -sL "$u" | grep -o '"date":"[^"]*"' | head -2 >> h.txt; done
-          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
           cat > t.py <<'PY'
-          import json
-          from playwright.sync_api import sync_playwright
-          R={}
-          with sync_playwright() as p:
-              b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,timezone_id='Asia/Kolkata')
-              pg=ctx.new_page(); pg.goto('https://mudramonk.com/',wait_until='load'); pg.wait_for_timeout(12000)
-              pg.locator('.tvm').scroll_into_view_if_needed(); pg.wait_for_timeout(8000)
-              o=[]
-              for f in pg.frames[1:]:
-                  try: o.append(f.url[30:75]+' :: '+f.inner_text('body')[:250].replace('\n',' | '))
-                  except Exception: pass
-              R['frames']=o; pg.screenshot(path='m.jpg',type='jpeg',quality=60)
-              pg.locator('#tvm-ch').scroll_into_view_if_needed(); pg.wait_for_timeout(3000); pg.screenshot(path='m2.jpg',type='jpeg',quality=60)
-              b.close()
+          import json, re, time, requests
+          S=requests.Session(); S.headers['User-Agent']='Mozilla/5.0 Chrome/120 MudraMonkSelfCheck'
+          B='https://mudramonk.com'
+          R={'files':{},'secrets':{},'routes':{},'headers':{},'misc':{}}
+          def g(p,**k):
+              for a in range(3):
+                  try:
+                      r=S.get(B+p if p.startswith('/') else p,timeout=30,allow_redirects=False,**k)
+                      if r.status_code==429: time.sleep(15); continue
+                      return r
+                  except Exception as e: time.sleep(2)
+          for p in ['/.env','/.git/config','/.git/HEAD','/wp-config.php','/wp-config.php.bak','/wp-config.php~','/wp-config.bak','/wp-config.old','/debug.log','/wp-content/debug.log','/readme.html','/license.txt','/xmlrpc.php','/wp-content/uploads/','/wp-content/plugins/','/wp-content/plugins/mm-payments/','/wp-content/plugins/mm-profile/','/wp-content/plugins/mm-markets/','/wp-content/plugins/mm-payments/mm-payments.php','/backup.zip','/site.zip','/wp-admin/install.php','/phpinfo.php','/wp-json/wp/v2/users','/?author=1','/wp-login.php','/wp-admin/','/wp-content/plugins/mm-markets/data/','/.htaccess','/composer.json','/package.json']:
+              r=g(p); time.sleep(0.5)
+              if r is None: R['files'][p]='ERR'; continue
+              body=r.text[:300]
+              R['files'][p]=[r.status_code,r.headers.get('location','')[:80],len(r.content),('Index of' in r.text),body[:140].replace('\n',' ')]
+          r=g('/'); R['headers']={k:v for k,v in r.headers.items() if k.lower() in ('strict-transport-security','x-frame-options','x-content-type-options','content-security-policy','referrer-policy','permissions-policy','server','x-powered-by')}
+          # secrets in page html + local js
+          pages=['/','/wealth-checkup/','/profile/','/premium/','/stock-view/','/calculators/','/ipo-updates/','/unlisted-shares/','/market-news/','/stock-screener/','/account/','/login/','/my-profile/']
+          js=set(); pat=re.compile(r'(rzp_(live|test)_[A-Za-z0-9]+|key_secret|sk-[A-Za-z0-9]{10,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}|api[_-]?key["\']?\s*[:=]\s*["\'][^"\']{8,}|secret["\']?\s*[:=]\s*["\'][^"\']{6,}|password["\']?\s*[:=]\s*["\'][^"\']{4,}|Bearer\s+[A-Za-z0-9._-]{15,}|upstox|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})',re.I)
+          for p in pages:
+              r=g(p); time.sleep(0.6)
+              if r is None or r.status_code!=200: R['secrets'][p]='status '+(str(r.status_code) if r is not None else 'ERR'); continue
+              R['secrets'][p]=sorted(set(m.group(0)[:60] for m in pat.finditer(r.text)))
+              for s in re.findall(r'src="(https://mudramonk\.com/wp-content/plugins/[^"]+\.js[^"]*)"',r.text): js.add(s)
+              if p in ('/wealth-checkup/','/premium/','/profile/'):
+                  R['misc'][p+' pay/rest snippets']=sorted(set(x[:200] for x in re.findall(r'.{0,90}(?:amount|razorpay|mm-pay|mmpay|order|otp|wp-json)[^\n]{0,100}',r.text,re.I)))[:25]
+          for s in sorted(js):
+              r=g(s); time.sleep(0.4)
+              if r is not None: R['secrets'][s[-60:]]=sorted(set(m.group(0)[:60] for m in pat.finditer(r.text)))
+          # REST routes
+          r=g('/wp-json/')
+          try:
+              d=r.json(); R['misc']['namespaces']=d.get('namespaces')
+              for route,info in d.get('routes',{}).items():
+                  if any(n in route for n in ('mm','pay','profile','otp','member')) and not route.startswith('/wp/'):
+                      R['routes'][route]=[{'methods':e.get('methods'),'args':{a:{'req':v.get('required'),'type':v.get('type')} for a,v in (e.get('args') or {}).items()}} for e in info.get('endpoints',[])]
+          except Exception as e: R['misc']['wpjson_err']=str(e)[:100]
           json.dump(R,open('audit.json','w'),indent=1)
           PY
-          python t.py || true
+          python3 -m pip -q install requests
+          python3 t.py || true
           git init -q -b pagecheck && git config user.name bot && git config user.email bot@users.noreply.github.com
           git add -A && git commit -qm check
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" pagecheck
