@@ -1,0 +1,28 @@
+# One-off helper: screener screenshot.
+name: pagecheck
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/pagecheck.yml]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          mkdir out && cd out
+          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
+          cat > t.py <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+              pg=ctx.new_page(); pg.goto('https://mudramonk.com/stock-screener/?v=4',wait_until='load'); pg.wait_for_timeout(8000)
+              pg.screenshot(path='scr.jpg',type='jpeg',quality=60)
+              b.close()
+          PY
+          python t.py || true
+          git init -q -b pagecheck && git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add -A && git commit -qm check
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" pagecheck
