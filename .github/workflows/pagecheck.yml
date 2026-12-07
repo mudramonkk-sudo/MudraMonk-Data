@@ -1,4 +1,4 @@
-# One-off helper: payment and profile check.
+# One-off helper: profile form check.
 name: pagecheck
 on:
   push:
@@ -17,15 +17,11 @@ jobs:
           import json, re, requests
           S=requests.Session(); S.headers['User-Agent']='Mozilla/5.0 Chrome/120 MudraMonkSelfCheck'
           R={}
-          r=S.post('https://mudramonk.com/wp-json/mm-pay/v1/create-order',json={'product':'wealth-report','amount':100,'price':1},timeout=30)
-          R['create_tampered']=[r.status_code,r.text[:300]]
-          r=S.post('https://mudramonk.com/wp-json/mm-pay/v1/verify-payment',json={'razorpay_order_id':'order_FAKE123','razorpay_payment_id':'pay_FAKE123','razorpay_signature':'deadbeef'},timeout=30)
-          R['verify_fake']=[r.status_code,r.text[:300]]
-          h=S.get('https://mudramonk.com/',timeout=30).text
-          R['prof']=[h[max(0,m.start()-300):m.start()+300] for m in re.finditer('admin-ajax|mm_prof|action:|action=|send_otp|mmp_',h)][:8]
-          R['prof_src']=[u for u in re.findall(r'src="([^"]+)"',h) if 'mm-profile' in u]
-          for u in R['prof_src']:
-              t=S.get(u,timeout=30).text; R['pjs']=[t[max(0,m.start()-300):m.start()+300] for m in re.finditer('action|otp|role|password',t,re.I)][:10]
+          import html as H
+          h=S.get('https://mudramonk.com/my-profile/',timeout=30).text
+          forms=re.findall(r'<form[\s\S]*?</form>',h)
+          R['forms']=[re.sub(r'\s+',' ',f)[:900] for f in forms if 'subscribe' not in f][:6]
+          R['scripts']=[re.sub(r'\s+',' ',x)[:1500] for x in re.findall(r'<script[^>]*>([\s\S]*?)</script>',h) if re.search('otp|mmp|profile|ajax',x,re.I)][:4]
           json.dump(R,open('audit.json','w'),indent=1)
           PY
           pip -q install requests; python3 t.py || true
