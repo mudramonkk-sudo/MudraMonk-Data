@@ -1,4 +1,4 @@
-# One-off helper: security check (read-only).
+# One-off helper: payment endpoint check.
 name: pagecheck
 on:
   push:
@@ -9,53 +9,24 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - run: |
           mkdir out && cd out
           cat > t.py <<'PY'
-          import json, re, time, requests
+          import json, re, requests
           S=requests.Session(); S.headers['User-Agent']='Mozilla/5.0 Chrome/120 MudraMonkSelfCheck'
-          B='https://mudramonk.com'
-          R={'files':{},'secrets':{},'routes':{},'headers':{},'misc':{}}
-          def g(p,**k):
-              for a in range(3):
-                  try:
-                      r=S.get(B+p if p.startswith('/') else p,timeout=30,allow_redirects=False,**k)
-                      if r.status_code==429: time.sleep(15); continue
-                      return r
-                  except Exception as e: time.sleep(2)
-          for p in ['/.env','/.git/config','/.git/HEAD','/wp-config.php','/wp-config.php.bak','/wp-config.php~','/wp-config.bak','/wp-config.old','/debug.log','/wp-content/debug.log','/readme.html','/license.txt','/xmlrpc.php','/wp-content/uploads/','/wp-content/plugins/','/wp-content/plugins/mm-payments/','/wp-content/plugins/mm-profile/','/wp-content/plugins/mm-markets/','/wp-content/plugins/mm-payments/mm-payments.php','/backup.zip','/site.zip','/wp-admin/install.php','/phpinfo.php','/wp-json/wp/v2/users','/?author=1','/wp-login.php','/wp-admin/','/wp-content/plugins/mm-markets/data/','/.htaccess','/composer.json','/package.json']:
-              r=g(p); time.sleep(0.5)
-              if r is None: R['files'][p]='ERR'; continue
-              body=r.text[:300]
-              R['files'][p]=[r.status_code,r.headers.get('location','')[:80],len(r.content),('Index of' in r.text),body[:140].replace('\n',' ')]
-          r=g('/'); R['headers']={k:v for k,v in r.headers.items() if k.lower() in ('strict-transport-security','x-frame-options','x-content-type-options','content-security-policy','referrer-policy','permissions-policy','server','x-powered-by')}
-          # secrets in page html + local js
-          pages=['/','/wealth-checkup/','/profile/','/premium/','/stock-view/','/calculators/','/ipo-updates/','/unlisted-shares/','/market-news/','/stock-screener/','/account/','/login/','/my-profile/']
-          js=set(); pat=re.compile(r'(rzp_(live|test)_[A-Za-z0-9]+|key_secret|sk-[A-Za-z0-9]{10,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}|api[_-]?key["\']?\s*[:=]\s*["\'][^"\']{8,}|secret["\']?\s*[:=]\s*["\'][^"\']{6,}|password["\']?\s*[:=]\s*["\'][^"\']{4,}|Bearer\s+[A-Za-z0-9._-]{15,}|upstox|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})',re.I)
-          for p in pages:
-              r=g(p); time.sleep(0.6)
-              if r is None or r.status_code!=200: R['secrets'][p]='status '+(str(r.status_code) if r is not None else 'ERR'); continue
-              R['secrets'][p]=sorted(set(m.group(0)[:60] for m in pat.finditer(r.text)))
-              for s in re.findall(r'src="(https://mudramonk\.com/wp-content/plugins/[^"]+\.js[^"]*)"',r.text): js.add(s)
-              if p in ('/wealth-checkup/','/premium/','/profile/'):
-                  R['misc'][p+' pay/rest snippets']=sorted(set(x[:200] for x in re.findall(r'.{0,90}(?:amount|razorpay|mm-pay|mmpay|order|otp|wp-json)[^\n]{0,100}',r.text,re.I)))[:25]
-          for s in sorted(js):
-              r=g(s); time.sleep(0.4)
-              if r is not None: R['secrets'][s[-60:]]=sorted(set(m.group(0)[:60] for m in pat.finditer(r.text)))
-          # REST routes
-          r=g('/wp-json/')
-          try:
-              d=r.json(); R['misc']['namespaces']=d.get('namespaces')
-              for route,info in d.get('routes',{}).items():
-                  if any(n in route for n in ('mm','pay','profile','otp','member')) and not route.startswith('/wp/'):
-                      R['routes'][route]=[{'methods':e.get('methods'),'args':{a:{'req':v.get('required'),'type':v.get('type')} for a,v in (e.get('args') or {}).items()}} for e in info.get('endpoints',[])]
-          except Exception as e: R['misc']['wpjson_err']=str(e)[:100]
+          R={}
+          h=S.get('https://mudramonk.com/wealth-checkup/',timeout=30).text
+          R['ctx']=[h[max(0,m.start()-500):m.start()+400] for m in re.finditer('create-order|verify-payment',h)][:3]
+          R['js']=[u for u in re.findall(r'src="([^"]+)"',h) if 'mm-pay' in u or 'razorpay' in u or 'mm-profile' in u]
+          for u in R['js']:
+              if 'mudramonk.com' in u:
+                  t=S.get(u,timeout=30).text; R['jsctx '+u[-50:]]=[t[max(0,m.start()-400):m.start()+300] for m in re.finditer('create-order|verify-payment|otp|role',t)][:4]
+          r=S.get('https://mudramonk.com/wp-json/mm-pay/v1',timeout=30); R['ns']=r.text[:1500]
           json.dump(R,open('audit.json','w'),indent=1)
           PY
-          python3 -m pip -q install requests
-          python3 t.py || true
+          pip -q install requests; python3 t.py || true
           git init -q -b pagecheck && git config user.name bot && git config user.email bot@users.noreply.github.com
           git add -A && git commit -qm check
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" pagecheck
