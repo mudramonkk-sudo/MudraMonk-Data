@@ -1,4 +1,4 @@
-# One-off helper: 3D on every category page 3.
+# One-off helper: 3D on every category page 4.
 name: pagecheck
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
                   for s in P:
                       pg=ctx.new_page(); errs=[]
                       pg.on('pageerror',lambda e,errs=errs: errs.append(str(e)[:150]))
-                      pg.goto(f'https://mudramonk.com/{s}{"/" if s else ""}?mm3d=1&v=7',wait_until='load'); pg.wait_for_timeout(7000)
+                      pg.goto(f'https://mudramonk.com/{s}{"/" if s else ""}?mm3d=1&v=8',wait_until='load'); pg.wait_for_timeout(7000)
                       info=pg.evaluate("""(()=>{const e=document.querySelector('.mm3d-em,.mm3d');if(!e)return {none:true};const r=e.getBoundingClientRect();return {cls:e.className,on:e.classList.contains('is-3d'),box:[Math.round(r.x),Math.round(r.y+scrollY),Math.round(r.width),Math.round(r.height)],ovx:document.documentElement.scrollWidth-innerWidth}})()""")
                       info['errs']=errs; R[n+' '+(s or 'home')]=info
                       pg.screenshot(path=f'{n}_{s or "home"}.jpg',type='jpeg',quality=60,clip={'x':0,'y':0,'width':vp[0],'height':560 if n=='d' else 700})
