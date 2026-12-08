@@ -1,4 +1,4 @@
-# One-off helper: title anchors for each category page.
+# One-off helper: 3D on every category page.
 name: pagecheck
 on:
   push:
@@ -9,27 +9,28 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - run: |
           mkdir out && cd out
+          sleep 60
           pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
           cat > t.py <<'PY'
           import json
           from playwright.sync_api import sync_playwright
-          P=['market-news','stock-analysis','stock-screener','calculators','sip-calculator','ipo-updates','unlisted-shares','wealth-checkup','stock-market-learning','about-us']
+          P=['','market-news','stock-analysis','stock-screener','calculators','sip-calculator','ipo-updates','unlisted-shares','wealth-checkup','stock-market-learning']
           R={}
-          JS="""(()=>{const m=document.querySelector('main')||document.body;const hs=[...m.querySelectorAll('h1,h2')].filter(h=>{const r=h.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(h).display!=='none'&&getComputedStyle(h).visibility!=='hidden'}).slice(0,2);
-          return hs.map(h=>{const r=h.getBoundingClientRect();const rg=document.createRange();rg.selectNodeContents(h);const tr=rg.getBoundingClientRect();const p=h.parentElement,pr=p.getBoundingClientRect(),gp=p.parentElement;const path=[];let e=h;for(let i=0;i<4&&e;i++){path.push(e.tagName+(e.id?'#'+e.id:'')+(e.className?'.'+String(e.className).trim().split(/\s+/).slice(0,3).join('.'):''));e=e.parentElement}
-          return {text:h.textContent.trim().slice(0,40),path:path,y:Math.round(r.y+scrollY),h:Math.round(r.height),textRight:Math.round(tr.right),parentRight:Math.round(pr.right),parentH:Math.round(pr.height),parentY:Math.round(pr.y+scrollY),parentBg:getComputedStyle(p).backgroundColor,gpBg:gp?getComputedStyle(gp).backgroundColor+'|'+getComputedStyle(gp).backgroundImage.slice(0,30):''}})})()"""
           with sync_playwright() as p:
-              b=p.chromium.launch()
+              b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist'])
               for n,vp,m in [('d',(1366,900),False),('m',(390,844),True)]:
-                  ctx=b.new_context(viewport={'width':vp[0],'height':vp[1]},is_mobile=m,has_touch=m)
+                  ctx=b.new_context(viewport={'width':vp[0],'height':vp[1]},is_mobile=m,has_touch=m,device_scale_factor=2 if m else 1)
                   for s in P:
-                      pg=ctx.new_page(); pg.goto(f'https://mudramonk.com/{s}/',wait_until='load'); pg.wait_for_timeout(2500)
-                      R[n+' '+s]=pg.evaluate(JS)
-                      
+                      pg=ctx.new_page(); errs=[]
+                      pg.on('pageerror',lambda e,errs=errs: errs.append(str(e)[:150]))
+                      pg.goto(f'https://mudramonk.com/{s}{"/" if s else ""}?mm3d=1&v=5',wait_until='load'); pg.wait_for_timeout(7000)
+                      info=pg.evaluate("""(()=>{const e=document.querySelector('.mm3d-em,.mm3d');if(!e)return {none:true};const r=e.getBoundingClientRect();return {cls:e.className,on:e.classList.contains('is-3d'),box:[Math.round(r.x),Math.round(r.y+scrollY),Math.round(r.width),Math.round(r.height)],ovx:document.documentElement.scrollWidth-innerWidth}})()""")
+                      info['errs']=errs; R[n+' '+(s or 'home')]=info
+                      pg.screenshot(path=f'{n}_{s or "home"}.jpg',type='jpeg',quality=60,clip={'x':0,'y':0,'width':vp[0],'height':560 if n=='d' else 700})
                       pg.close()
               b.close()
           json.dump(R,open('audit.json','w'),indent=1)
