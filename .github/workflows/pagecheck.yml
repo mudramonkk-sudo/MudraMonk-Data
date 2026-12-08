@@ -1,4 +1,4 @@
-# One-off helper: top-of-page structure for each category page.
+# One-off helper: title anchors for each category page.
 name: pagecheck
 on:
   push:
@@ -19,10 +19,9 @@ jobs:
           from playwright.sync_api import sync_playwright
           P=['market-news','stock-analysis','stock-screener','calculators','sip-calculator','ipo-updates','unlisted-shares','wealth-checkup','stock-market-learning','about-us']
           R={}
-          JS="""(()=>{const c=document.querySelector('.wp-block-post-content,.entry-content');if(!c)return 'nocontent';
-          const kids=[...c.children].slice(0,6).map(e=>{const r=e.getBoundingClientRect();const bg=getComputedStyle(e).backgroundColor+' '+getComputedStyle(e).backgroundImage.slice(0,40);return [e.tagName+'#'+e.id+'.'+String(e.className).slice(0,50),Math.round(r.y+scrollY),Math.round(r.height),bg]});
-          const dark=[...document.querySelectorAll('main section, main .wp-block-group, main div')].filter(e=>{const s=getComputedStyle(e);const r=e.getBoundingClientRect();return r.width>=innerWidth-40&&r.height>120&&(s.backgroundImage.includes('gradient')||/rgb\\((1[0-9]|[0-9]|2[0-9]), (2[0-9]|3[0-9]|[0-9]|1[0-9]|4[0-9]), (7[0-9]|8[0-9]|6[0-9]|5[0-9]|10[0-9]|9[0-9]|1[0-3][0-9])\\)/.test(s.backgroundColor))}).slice(0,3).map(e=>{const r=e.getBoundingClientRect();return [e.tagName+'#'+e.id+'.'+String(e.className).slice(0,60),Math.round(r.y+scrollY),Math.round(r.height),e.parentElement.className.slice(0,40),(e.outerHTML.match(/<[^>]+>/)||[''])[0].slice(0,120)]});
-          return {kids,dark}})()"""
+          JS="""(()=>{const m=document.querySelector('main')||document.body;const hs=[...m.querySelectorAll('h1,h2')].filter(h=>{const r=h.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(h).display!=='none'&&getComputedStyle(h).visibility!=='hidden'}).slice(0,2);
+          return hs.map(h=>{const r=h.getBoundingClientRect();const rg=document.createRange();rg.selectNodeContents(h);const tr=rg.getBoundingClientRect();const p=h.parentElement,pr=p.getBoundingClientRect(),gp=p.parentElement;const path=[];let e=h;for(let i=0;i<4&&e;i++){path.push(e.tagName+(e.id?'#'+e.id:'')+(e.className?'.'+String(e.className).trim().split(/\s+/).slice(0,3).join('.'):''));e=e.parentElement}
+          return {text:h.textContent.trim().slice(0,40),path:path,y:Math.round(r.y+scrollY),h:Math.round(r.height),textRight:Math.round(tr.right),parentRight:Math.round(pr.right),parentH:Math.round(pr.height),parentY:Math.round(pr.y+scrollY),parentBg:getComputedStyle(p).backgroundColor,gpBg:gp?getComputedStyle(gp).backgroundColor+'|'+getComputedStyle(gp).backgroundImage.slice(0,30):''}})})()"""
           with sync_playwright() as p:
               b=p.chromium.launch()
               for n,vp,m in [('d',(1366,900),False),('m',(390,844),True)]:
@@ -30,7 +29,7 @@ jobs:
                   for s in P:
                       pg=ctx.new_page(); pg.goto(f'https://mudramonk.com/{s}/',wait_until='load'); pg.wait_for_timeout(2500)
                       R[n+' '+s]=pg.evaluate(JS)
-                      pg.screenshot(path=f'{n}_{s}.jpg',type='jpeg',quality=45)
+                      
                       pg.close()
               b.close()
           json.dump(R,open('audit.json','w'),indent=1)
