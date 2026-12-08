@@ -1,0 +1,41 @@
+# One-off helper: top-of-page structure for each category page.
+name: pagecheck
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/pagecheck.yml]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - run: |
+          mkdir out && cd out
+          pip install -q playwright && python -m playwright install --with-deps chromium >/dev/null
+          cat > t.py <<'PY'
+          import json
+          from playwright.sync_api import sync_playwright
+          P=['market-news','stock-analysis','stock-screener','calculators','sip-calculator','ipo-updates','unlisted-shares','wealth-checkup','stock-market-learning','about-us']
+          R={}
+          JS="""(()=>{const c=document.querySelector('.wp-block-post-content,.entry-content');if(!c)return 'nocontent';
+          const kids=[...c.children].slice(0,6).map(e=>{const r=e.getBoundingClientRect();const bg=getComputedStyle(e).backgroundColor+' '+getComputedStyle(e).backgroundImage.slice(0,40);return [e.tagName+'#'+e.id+'.'+String(e.className).slice(0,50),Math.round(r.y+scrollY),Math.round(r.height),bg]});
+          const dark=[...document.querySelectorAll('main section, main .wp-block-group, main div')].filter(e=>{const s=getComputedStyle(e);const r=e.getBoundingClientRect();return r.width>=innerWidth-40&&r.height>120&&(s.backgroundImage.includes('gradient')||/rgb\\((1[0-9]|[0-9]|2[0-9]), (2[0-9]|3[0-9]|[0-9]|1[0-9]|4[0-9]), (7[0-9]|8[0-9]|6[0-9]|5[0-9]|10[0-9]|9[0-9]|1[0-3][0-9])\\)/.test(s.backgroundColor))}).slice(0,3).map(e=>{const r=e.getBoundingClientRect();return [e.tagName+'#'+e.id+'.'+String(e.className).slice(0,60),Math.round(r.y+scrollY),Math.round(r.height),e.parentElement.className.slice(0,40),(e.outerHTML.match(/<[^>]+>/)||[''])[0].slice(0,120)]});
+          return {kids,dark}})()"""
+          with sync_playwright() as p:
+              b=p.chromium.launch()
+              for n,vp,m in [('d',(1366,900),False),('m',(390,844),True)]:
+                  ctx=b.new_context(viewport={'width':vp[0],'height':vp[1]},is_mobile=m,has_touch=m)
+                  for s in P:
+                      pg=ctx.new_page(); pg.goto(f'https://mudramonk.com/{s}/',wait_until='load'); pg.wait_for_timeout(2500)
+                      R[n+' '+s]=pg.evaluate(JS)
+                      pg.screenshot(path=f'{n}_{s}.jpg',type='jpeg',quality=45)
+                      pg.close()
+              b.close()
+          json.dump(R,open('audit.json','w'),indent=1)
+          PY
+          python t.py || true
+          git init -q -b pagecheck && git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add -A && git commit -qm check
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" pagecheck
