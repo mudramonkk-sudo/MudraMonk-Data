@@ -1,4 +1,4 @@
-# One-off helper: 3D hero demo test.
+# One-off helper: 3D hero demo test 2.
 name: pagecheck
 on:
   push:
@@ -21,7 +21,7 @@ jobs:
           with sync_playwright() as p:
               b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist'])
               for n,vp,m in [('d',(1366,900),False),('m',(390,844),True)]:
-                  for u,tag in [('https://mudramonk.com/?mm3d=1&v=1','demo'),('https://mudramonk.com/?v=91','normal')]:
+                  for u,tag in [('https://mudramonk.com/?mm3d=1&v=3','demo'),('https://mudramonk.com/?v=92','normal')]:
                       ctx=b.new_context(viewport={'width':vp[0],'height':vp[1]},is_mobile=m,has_touch=m,device_scale_factor=2 if m else 1)
                       pg=ctx.new_page(); errs=[]; reqs=[]
                       pg.on('pageerror',lambda e,errs=errs: errs.append(str(e)[:160]))
