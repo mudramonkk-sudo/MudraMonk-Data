@@ -1,0 +1,50 @@
+# One-off helper: exposed files check (read-only GET requests).
+name: pagecheck
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/pagecheck.yml]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: |
+          mkdir out && cd out
+          cat > t.py <<'PY'
+          import json, time, requests
+          S=requests.Session(); S.headers['User-Agent']='Mozilla/5.0 Chrome/120 SelfCheck'
+          B='https://mudramonk.com'
+          names=['mudramonk','mudramonk.com','database','db','dump','backup','wordpress','wp','site','data','u123456789','sql','export']
+          paths=[]
+          for n in names:
+              for ext in ['.sql','.sql.gz','.sql.zip','.zip','.tar.gz']:
+                  paths.append('/'+n+ext)
+          paths+=['/wp-content/'+n+'.sql' for n in ['backup','database','dump','mudramonk']]
+          paths+=['/wp-content/uploads/'+n+'.sql' for n in ['backup','database','dump']]
+          paths+=['/.env','/.env.local','/.env.production','/.env.bak','/env','/.git/config','/.git/HEAD','/.svn/entries','/.DS_Store','/wp-config.php','/wp-config.php.bak','/wp-config.php.save','/wp-config.php.orig','/wp-config.txt','/.wp-config.php.swp','/error_log','/wp-content/debug.log','/debug.log','/php.ini','/.htaccess','/.user.ini','/phpinfo.php','/info.php','/adminer.php','/phpmyadmin/','/wp-content/backups/','/wp-content/backup-db/','/wp-content/updraft/','/wp-content/ai1wm-backups/','/backups/']
+          dirs=['/wp-content/','/wp-content/uploads/','/wp-content/uploads/2026/','/wp-content/uploads/2026/11/','/wp-content/plugins/','/wp-content/themes/','/wp-includes/','/wp-content/plugins/mm-markets/','/wp-content/plugins/mm-markets/js/','/wp-content/plugins/mm-markets/data/','/wp-content/plugins/mm-payments/','/wp-content/plugins/mm-profile/','/wp-admin/css/','/wp-content/upgrade/','/wp-content/cache/']
+          R={'found':[],'dirs':{},'checked':0}
+          for p in paths:
+              try:
+                  r=S.get(B+p,timeout=25,allow_redirects=False,stream=True); body=r.raw.read(400,decode_content=True).decode('utf-8','ignore'); r.close()
+              except Exception as e:
+                  continue
+              R['checked']+=1
+              t=body.lower()
+              exposed = r.status_code==200 and not ('<html' in t or '<!doctype' in t) and len(body)>0
+              if exposed or (r.status_code==200 and any(k in t for k in ['insert into','create table','db_password','db_name','[core]','app_key'])):
+                  R['found'].append([p,r.status_code,body[:120]])
+              time.sleep(0.3)
+          for d in dirs:
+              r=S.get(B+d,timeout=25,allow_redirects=False)
+              R['dirs'][d]=[r.status_code,'Index of' in r.text,len(r.content)]
+              time.sleep(0.3)
+          json.dump(R,open('audit.json','w'),indent=1)
+          PY
+          pip -q install requests; python3 t.py || true
+          git init -q -b pagecheck && git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add -A && git commit -qm check
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" pagecheck
