@@ -1,0 +1,37 @@
+name: pagecheck
+on:
+  push:
+    paths: ['.github/workflows/pagecheck.yml']
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Shots
+        run: |
+          mkdir -p out
+          npm i playwright@1.49.0 >/dev/null 2>&1
+          npx playwright install --with-deps chromium >/dev/null 2>&1
+          cat > s.js <<'JS'
+          const { chromium } = require('playwright');
+          const urls = ['/contact-us/', '/about-us/', '/unlisted-shares/', '/stock-market-learning/', '/larsen-toubro-fundamental-analysis-q2-fy27/', '/annual-reports-and-quarterly-results/'];
+          (async () => {
+            const b = await chromium.launch({ args: ['--use-gl=swiftshader'] });
+            const ctx = await b.newContext({ viewport: { width: 1366, height: 2200 } });
+            await ctx.route(/stats\.wp\.com|pixel\.wp\.com/, r => r.abort());
+            for (const u of urls) {
+              const pg = await ctx.newPage();
+              await pg.goto('https://mudramonk.com' + u, { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
+              await pg.waitForTimeout(2500);
+              await pg.screenshot({ path: 'out/' + u.replace(/\//g, '') + '.jpg', type: 'jpeg', quality: 55 });
+              await pg.close();
+            }
+            await b.close();
+          })();
+          JS
+          node s.js
+      - name: Push
+        if: always()
+        run: |
+          cd out && git init -q && git config user.email bot@users.noreply.github.com && git config user.name bot && git checkout -q -b pagecheck && git add -A && git commit -qm r && git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" pagecheck
