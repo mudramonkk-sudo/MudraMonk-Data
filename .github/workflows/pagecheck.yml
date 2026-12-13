@@ -17,11 +17,11 @@ jobs:
           const { chromium } = require('playwright');
           (async () => {
             const b = await chromium.launch();
-            const ctx = await b.newContext({ viewport: { width: 1366, height: 900 } });
+            const ctx = await b.newContext({ viewport: { width: 1366, height: 3000 } });
             await ctx.route(/stats\.wp\.com|pixel\.wp\.com/, r => r.abort());
             const pg = await ctx.newPage();
             await pg.goto('https://mudramonk.com/', { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
-            await pg.waitForTimeout(3000);
+            await pg.waitForTimeout(3000); await pg.screenshot({ path: 'out/tall.jpg', type: 'jpeg', quality: 50, clip: { x: 0, y: 1900, width: 1366, height: 1100 } });
             const r = await pg.evaluate(() => {
               const out = {};
               const sels = ['.mmh-tool', '.mmh-sh', '.mmd-st', '.mmx-sip-card', '.mmh-tools', '.mmd-how'];
