@@ -13,12 +13,14 @@ jobs:
         run: |
           mkdir -p out/shots
           UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36"
-          for p in 1 2; do
-            curl -sL -A "$UA" "https://mudramonk.com/wp-json/wp/v2/posts?per_page=100&page=$p&_fields=id,slug,date,title,content,excerpt,author,categories,featured_media" -o out/posts$p.json
+          for p in 1 2 3 4 5 6 7; do
+            curl -sL --max-time 90 -A "$UA" "https://mudramonk.com/wp-json/wp/v2/posts?per_page=20&page=$p&_fields=id,slug,date,title,content,author,categories" -o out/posts$p.json || echo "fail $p"
           done
-          curl -sL -A "$UA" "https://mudramonk.com/wp-json/wp/v2/pages?per_page=100&_fields=id,slug,title,content" -o out/pages.json
+          curl -sL --max-time 90 -A "$UA" "https://mudramonk.com/wp-json/wp/v2/pages?per_page=50&_fields=id,slug,title,content" -o out/pages.json || echo failpages
+          curl -sI --max-time 30 -A "$UA" https://mudramonk.com/ | head -5 || true
           ls -la out
       - name: Screenshots
+        if: always()
         run: |
           npm i playwright@1.49.0 >/dev/null 2>&1
           npx playwright install --with-deps chromium >/dev/null 2>&1
@@ -50,6 +52,7 @@ jobs:
           EOF
           node shot.js
       - name: Push
+        if: always()
         run: |
           cd out
           git init -q
