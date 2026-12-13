@@ -1,0 +1,40 @@
+name: pagecheck
+on:
+  push:
+    paths: ['.github/workflows/pagecheck.yml']
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Shots
+        run: |
+          mkdir -p out
+          npm i playwright@1.49.0 >/dev/null 2>&1
+          npx playwright install --with-deps chromium >/dev/null 2>&1
+          cat > s.js <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const b = await chromium.launch();
+            for (const [n, vp] of [['d', { width: 1366, height: 900 }], ['m', { width: 390, height: 844 }]]) {
+              const ctx = await b.newContext({ viewport: vp, isMobile: n === 'm' });
+              await ctx.route(/stats\.wp\.com|pixel\.wp\.com/, r => r.abort());
+              let pg = await ctx.newPage();
+              await pg.goto('https://mudramonk.com/market-wrap-11-dec-2026/?mmpreview=1', { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
+              const el = await pg.$('.mmk-ab');
+              if (el) { const y = await el.evaluate(e => e.getBoundingClientRect().top + scrollY); const h = await el.evaluate(e => e.offsetHeight);
+                await pg.screenshot({ path: 'out/' + n + '_box.jpg', type: 'jpeg', quality: 70, fullPage: true, clip: { x: 0, y: y - 60, width: vp.width, height: h + 120 } }); }
+              await pg.close(); pg = await ctx.newPage();
+              await pg.goto('https://mudramonk.com/about-us/?mmpreview=1', { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
+              await pg.screenshot({ path: 'out/' + n + '_about.jpg', type: 'jpeg', quality: 60, fullPage: true });
+              await ctx.close();
+            }
+            await b.close();
+          })();
+          JS
+          node s.js; ls out
+      - name: Push
+        if: always()
+        run: |
+          cd out && git init -q && git config user.email bot@users.noreply.github.com && git config user.name bot && git checkout -q -b pagecheck && git add -A && git commit -qm r && git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" pagecheck
