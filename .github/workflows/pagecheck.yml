@@ -1,0 +1,61 @@
+name: pagecheck
+on:
+  push:
+    paths: ['.github/workflows/pagecheck.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch content
+        run: |
+          mkdir -p out/shots
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36"
+          for p in 1 2; do
+            curl -sL -A "$UA" "https://mudramonk.com/wp-json/wp/v2/posts?per_page=100&page=$p&_fields=id,slug,date,title,content,excerpt,author,categories,featured_media" -o out/posts$p.json
+          done
+          curl -sL -A "$UA" "https://mudramonk.com/wp-json/wp/v2/pages?per_page=100&_fields=id,slug,title,content" -o out/pages.json
+          ls -la out
+      - name: Screenshots
+        run: |
+          npm i playwright@1.49.0 >/dev/null 2>&1
+          npx playwright install --with-deps chromium >/dev/null 2>&1
+          cat > shot.js <<'EOF'
+          const { chromium } = require('playwright');
+          const urls = ['/', '/market-news/', '/stock-analysis/', '/stock-market-learning/', '/about-us/', '/contact-us/',
+            '/ipo-updates/', '/calculators/', '/unlisted-shares/', '/wealth-checkup/',
+            '/market-wrap-11-dec-2026/', '/larsen-toubro-fundamental-analysis-q2-fy27/', '/what-is-stock-market/',
+            '/sebi-whatsapp-scam-alert/', '/market-news-18-oct-2026/'];
+          (async () => {
+            const b = await chromium.launch({ args: ['--use-gl=swiftshader'] });
+            for (const [name, vp] of [['d', { width: 1366, height: 900 }], ['m', { width: 390, height: 844 }]]) {
+              const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: 1, isMobile: name === 'm' });
+              await ctx.route(/stats\.wp\.com|pixel\.wp\.com|google-analytics|googletagmanager/, r => r.abort());
+              for (const u of urls) {
+                const pg = await ctx.newPage();
+                try {
+                  await pg.goto('https://mudramonk.com' + u, { waitUntil: 'networkidle', timeout: 45000 });
+                } catch (e) {}
+                await pg.waitForTimeout(2500);
+                const f = name + '_' + (u.replace(/\//g, '') || 'home') + '.jpg';
+                await pg.screenshot({ path: 'out/shots/' + f, fullPage: true, type: 'jpeg', quality: 55 });
+                await pg.close();
+              }
+              await ctx.close();
+            }
+            await b.close();
+          })();
+          EOF
+          node shot.js
+      - name: Push
+        run: |
+          cd out
+          git init -q
+          git config user.email bot@users.noreply.github.com
+          git config user.name bot
+          git checkout -q -b pagecheck
+          git add -A
+          git commit -qm results
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" pagecheck
