@@ -1,0 +1,44 @@
+name: pagecheck
+on:
+  push:
+    paths: ['.github/workflows/pagecheck.yml']
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check
+        run: |
+          mkdir -p out
+          npm i playwright@1.49.0 >/dev/null 2>&1
+          npx playwright install --with-deps chromium >/dev/null 2>&1
+          cat > s.js <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const b = await chromium.launch();
+            const log = [];
+            for (const [n, vp] of [['d', { width: 1440, height: 1200 }], ['m', { width: 390, height: 1600 }]]) {
+              const ctx = await b.newContext({ viewport: vp, isMobile: n === 'm' });
+              await ctx.route(/stats\.wp\.com|pixel\.wp\.com/, r => r.abort());
+              for (const u of ['/market-news/', '/stock-market-learning/', '/', '/sensex-nifty-week-that-was-dec-25-2026/']) {
+                const pg = await ctx.newPage(); const errs = [];
+                pg.on('pageerror', e => errs.push(e.message));
+                await pg.goto('https://mudramonk.com' + u + '?nc=' + Date.now(), { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
+                await pg.waitForTimeout(1500);
+                const r = await pg.evaluate(() => ({ figs: [...document.querySelectorAll('.mmn-fig')].length, v2: !!document.getElementById('mmk-v2'), robots: (document.querySelector('meta[name=robots]') || {}).content, sw: document.documentElement.scrollWidth }));
+                log.push(n + ' ' + u + ' ' + JSON.stringify(r) + ' errs=' + errs.length);
+                if (u === '/market-news/') await pg.screenshot({ path: 'out/' + n + '_news.jpg', type: 'jpeg', quality: 60 });
+                await pg.close();
+              }
+              await ctx.close();
+            }
+            require('fs').writeFileSync('out/log.txt', log.join('\n'));
+            await b.close();
+          })();
+          JS
+          node s.js
+      - name: Push
+        if: always()
+        run: |
+          cd out && git init -q && git config user.email bot@users.noreply.github.com && git config user.name bot && git checkout -q -b pagecheck && git add -A && git commit -qm r && git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" pagecheck
